@@ -54,11 +54,26 @@ function PostCard({ post, featured, delay }: { post: PostSummary; featured?: boo
     >
       <Link
         to={`/blog/${post.slug}`}
-        className={`group flex h-full flex-col justify-between overflow-hidden rounded-2xl p-7 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift md:p-9 ${
+        data-tilt
+        className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-7 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift md:p-9 ${
           featured ? "min-h-[22rem] bg-brand-900 text-paper" : "border border-line bg-white"
         }`}
       >
-        <div>
+        {/* Featured card: the topic set large and faint in the empty lower half. */}
+        {featured && post.tags[0] && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-6 -right-2 select-none whitespace-nowrap font-serif text-[7rem] italic leading-none text-brand-800/60 transition-transform duration-700 group-hover:-translate-x-3 md:text-[9rem]"
+          >
+            {post.tags[0]}
+          </span>
+        )}
+        <div className="relative">
+          {featured && (
+            <span className="mb-5 inline-flex rounded-full bg-brand-700 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-brand-50">
+              Latest
+            </span>
+          )}
           <p className={`font-mono text-[0.68rem] uppercase tracking-[0.18em] ${featured ? "text-brand-300" : "text-ink-3"}`}>
             {formatLongDate(post.publishedAt)}
             {post.tags[0] ? ` · ${post.tags[0]}` : ""}
@@ -72,7 +87,7 @@ function PostCard({ post, featured, delay }: { post: PostSummary; featured?: boo
           </h3>
           <p className={`mt-4 line-clamp-3 leading-relaxed ${featured ? "text-brand-100/80" : "text-ink-2"}`}>{post.excerpt}</p>
         </div>
-        <span className={`mt-8 inline-flex items-center gap-1.5 text-sm font-semibold ${featured ? "text-paper" : "text-brand-700"}`}>
+        <span className={`relative mt-8 inline-flex items-center gap-1.5 text-sm font-semibold ${featured ? "text-paper" : "text-brand-700"}`}>
           Read the article
           <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>

@@ -9,26 +9,31 @@ const STEPS = [
     title: "Discovery",
     detail: "Consultation",
     text: "We start with your goals, constraints and the systems you already run, in a working session rather than a sales call.",
+    outcome: "A clear problem statement and the options worth considering.",
   },
   {
     title: "Plan",
     detail: "Analysis & planning",
     text: "A written approach: the technology, the timeline, the risks and what it costs. You know what you are buying before we start.",
+    outcome: "A written proposal with scope, timeline and price.",
   },
   {
     title: "Build",
     detail: "Design & implementation",
     text: "Engineering in short, visible increments, with AI, DevOps, cloud and security practices built in from the first commit.",
+    outcome: "Regular demos of working software, not status reports.",
   },
   {
     title: "Ship",
     detail: "Testing & deployment",
     text: "Tested, automated releases with rollback paths, so going live is a non-event instead of a weekend.",
+    outcome: "A release pipeline with tests and a way back.",
   },
   {
     title: "Run",
     detail: "Support & optimisation",
     text: "After launch we stay on: monitoring, fixes, improvements and honest advice as you grow.",
+    outcome: "Monitoring, fixes and a direct line to the engineers.",
   },
 ];
 
@@ -59,11 +64,11 @@ export function Process() {
           {STEPS.map((step, i) => (
             <article
               key={step.title}
-              className="surface flex h-[62vh] w-[34vw] shrink-0 flex-col justify-between rounded-[1.75rem] p-10"
+              className="surface flex h-[56vh] max-h-[34rem] min-h-[27rem] w-[34vw] shrink-0 flex-col justify-between rounded-[1.75rem] p-10"
             >
               <div className="flex items-start justify-between">
                 <span
-                  className="font-serif text-[9rem] leading-none text-transparent"
+                  className="font-serif text-[8rem] leading-none text-transparent"
                   style={{ WebkitTextStroke: "1.5px #B3D3BF" }}
                   aria-hidden
                 >
@@ -74,6 +79,10 @@ export function Process() {
               <div>
                 <h3 className="font-serif text-5xl font-normal tracking-tightest">{step.title}</h3>
                 <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-2">{step.text}</p>
+                <p className="mt-6 flex gap-3 border-t border-line pt-5 text-sm leading-relaxed text-ink-2">
+                  <span className="shrink-0 font-mono text-[0.68rem] uppercase leading-6 tracking-[0.18em] text-brand-700">You get</span>
+                  {step.outcome}
+                </p>
               </div>
             </article>
           ))}
@@ -107,6 +116,10 @@ export function Process() {
               </p>
               <h3 className="mt-2 font-serif text-3xl font-normal">{step.title}</h3>
               <p className="mt-3 leading-relaxed text-ink-2">{step.text}</p>
+              <p className="mt-3 text-sm text-ink-3">
+                <span className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-brand-700">You get · </span>
+                {step.outcome}
+              </p>
             </motion.li>
           ))}
         </ol>

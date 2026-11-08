@@ -2,73 +2,13 @@
 
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+import { Link } from "@/lib/router";
 import { IntroFacts, PageCta, PageIntro } from "../components/PageIntro";
+import { projects } from "../data/projects";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const projects = [
-  {
-    title: "AI-powered customer analytics platform",
-    category: "AI & Machine Learning",
-    client: "Regional financial services",
-    duration: "6 months",
-    year: "2024",
-    description: "ML platform for fraud detection and customer behaviour analysis.",
-    technologies: ["Python", "TensorFlow", "AWS SageMaker", "React", "PostgreSQL"],
-    results: ["40% improvement in fraud detection accuracy", "Reduced false positives by 35%", "1M+ transactions processed daily"],
-  },
-  {
-    title: "Enterprise DevOps transformation",
-    category: "DevOps & Automation",
-    client: "Healthcare technology startup",
-    duration: "4 months",
-    year: "2024",
-    description: "Complete CI/CD pipeline automation with zero-downtime releases.",
-    technologies: ["Jenkins", "Docker", "Kubernetes", "AWS", "Terraform"],
-    results: ["75% reduction in deployment time", "Zero-downtime deployments", "5x faster release cycles"],
-  },
-  {
-    title: "Cloud migration and optimisation",
-    category: "Cloud Infrastructure",
-    client: "Manufacturing SMB",
-    duration: "5 months",
-    year: "2023",
-    description: "Legacy on-premise systems moved to AWS and tuned for cost and performance.",
-    technologies: ["AWS EC2", "S3", "Lambda", "CloudFormation", "RDS"],
-    results: ["50% reduction in infrastructure costs", "99.9% uptime achieved", "3x performance improvement"],
-  },
-  {
-    title: "Enterprise security framework",
-    category: "Cybersecurity",
-    client: "Educational institution",
-    duration: "3 months",
-    year: "2023",
-    description: "Security framework with DPDP compliance, threat detection and incident response.",
-    technologies: ["Linux hardening", "Security tools", "Monitoring", "Compliance"],
-    results: ["100% DPDP compliance achieved", "Zero security incidents", "Real-time threat monitoring"],
-  },
-  {
-    title: "Custom ERP system",
-    category: "Custom Development",
-    client: "Local retail chain",
-    duration: "8 months",
-    year: "2023",
-    description: "Custom ERP with mobile access, inventory management and integrated customer analytics.",
-    technologies: ["Odoo", "Python", "React Native", "PostgreSQL"],
-    results: ["30% increase in operational efficiency", "Real-time inventory tracking", "Mobile field-team access"],
-  },
-  {
-    title: "IoT smart home integration",
-    category: "IoT Solutions",
-    client: "Residential clients",
-    duration: "2 months",
-    year: "2024",
-    description: "Home automation with voice control, security systems and energy management.",
-    technologies: ["IoT devices", "Home Assistant", "Voice integration"],
-    results: ["15+ homes automated", "30% energy savings achieved", "Voice-controlled systems"],
-  },
-];
 
 const categories = ["All", ...Array.from(new Set(projects.map((p) => p.category)))];
 
@@ -135,7 +75,7 @@ export default function PortfolioPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
                     transition={{ duration: 0.45, ease: EASE }}
-                    className="surface group flex flex-col p-7 transition-shadow duration-300 hover:shadow-lift md:p-9"
+                    className="surface group relative flex flex-col p-7 transition-all duration-300 hover:-translate-y-1 hover:border-brand-600/30 hover:shadow-lift md:p-9"
                   >
                     <div className="flex items-center justify-between font-mono text-[0.66rem] uppercase tracking-[0.16em] text-ink-3">
                       <span className="text-brand-700">{project.category}</span>
@@ -143,7 +83,12 @@ export default function PortfolioPage() {
                         {project.year} · {project.duration}
                       </span>
                     </div>
-                    <h2 className="mt-5 font-serif text-3xl font-normal leading-tight">{project.title}</h2>
+                    <h2 className="mt-5 font-serif text-3xl font-normal leading-tight transition-colors group-hover:text-brand-700">
+                      {/* The title's link covers the whole card. */}
+                      <Link to={`/portfolio/${project.slug}`} className="after:absolute after:inset-0 after:rounded-2xl after:content-['']">
+                        {project.title}
+                      </Link>
+                    </h2>
                     <p className="mt-2 text-sm text-ink-3">{project.client}</p>
                     <p className="mt-5 leading-relaxed text-ink-2">{project.description}</p>
 
@@ -163,6 +108,10 @@ export default function PortfolioPage() {
                         </li>
                       ))}
                     </ul>
+                    <span aria-hidden className="mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+                      View case study
+                      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </span>
                   </motion.li>
                 ))}
               </AnimatePresence>

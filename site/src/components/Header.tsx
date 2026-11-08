@@ -54,7 +54,8 @@ export const Header = () => {
     <>
       <motion.header
         className="fixed inset-x-0 top-0 z-50"
-        animate={{ y: hidden ? "-110%" : "0%" }}
+        // Far enough up that the floating bar's shadow goes too (at -110% a grey line stayed at the top).
+        animate={{ y: hidden ? "-160%" : "0%" }}
         transition={{ duration: 0.45, ease: EASE }}
       >
         <div className={`transition-[padding] duration-500 ${scrolled ? "px-3 pt-3 sm:px-5" : "px-0 pt-0"}`}>

@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Toaster } from "sonner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { Interactions } from "@/components/Interactions";
 import { DEFAULT_IMAGE, PAGES, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         </noscript>
         <Toaster position="top-center" richColors />
+        <Interactions />
         <Header />
         <main id="main">{children}</main>
         <Footer />

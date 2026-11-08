@@ -78,7 +78,7 @@ export default function ServicesPage() {
           <div
             role="tablist"
             aria-label="Service groups"
-            className="mx-auto flex w-full max-w-max gap-1 overflow-x-auto rounded-full border border-line bg-paper/85 p-1 shadow-soft backdrop-blur-xl"
+            className="mx-auto flex w-full max-w-max gap-1 overflow-x-auto rounded-full border border-line-strong/70 bg-paper/95 p-1 shadow-lift backdrop-blur-xl"
           >
             {GROUPS.map((g) => {
               const active = g.key === group;
@@ -128,17 +128,27 @@ export default function ServicesPage() {
               </div>
 
               <ol className="mt-10 border-t border-line">
-                {current.items.map((service, i) => {
+                {current.items.map((service) => {
                   const isOpen = open === service.id;
+                  const Icon = service.icon;
                   return (
                     <li key={service.id} id={service.id} className="scroll-mt-28 border-b border-line">
                       <button
                         type="button"
                         onClick={() => setOpen(isOpen ? null : service.id)}
                         aria-expanded={isOpen}
-                        className="group flex w-full items-baseline gap-5 py-7 text-left md:gap-8"
+                        className="group flex w-full items-center gap-5 py-7 text-left md:gap-7"
                       >
-                        <span className="font-mono text-xs text-ink-4">{String(i + 1).padStart(2, "0")}</span>
+                        <span
+                          aria-hidden
+                          className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border transition-all duration-300 md:h-14 md:w-14 ${
+                            isOpen
+                              ? "border-brand-700 bg-brand-700 text-white shadow-soft"
+                              : "border-line bg-white text-brand-700 group-hover:-rotate-6 group-hover:border-brand-600/40"
+                          }`}
+                        >
+                          <Icon className="h-5 w-5 md:h-6 md:w-6" />
+                        </span>
                         <span className="flex-1">
                           <span
                             className={`block font-serif text-2xl leading-tight transition-colors md:text-[2.2rem] ${
@@ -169,14 +179,26 @@ export default function ServicesPage() {
                             transition={{ duration: 0.5, ease: EASE }}
                             className="overflow-hidden"
                           >
-                            <div className="grid gap-10 pb-10 md:grid-cols-[1.2fr_1fr] md:pl-14">
+                            <div className="grid gap-10 pb-10 md:grid-cols-[1.2fr_1fr] md:pl-[4.75rem]">
                               <div>
                                 <p className="max-w-prose text-lg leading-relaxed text-ink-2">{service.description}</p>
                                 <p className="mt-6 border-l-2 border-brand-200 pl-4 font-serif text-lg italic leading-relaxed text-ink-2">
                                   {service.realWorld}
                                 </p>
+                                {service.useCases.length > 0 && (
+                                  <div className="mt-6">
+                                    <p className="font-mono text-[0.66rem] uppercase tracking-[0.16em] text-ink-3">Good for</p>
+                                    <ul className="mt-3 flex flex-wrap gap-2">
+                                      {service.useCases.slice(0, 5).map((u) => (
+                                        <li key={u} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800">
+                                          {u}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
                                 <button type="button" onClick={() => discuss(service)} className="btn-primary group mt-8">
-                                  Discuss this service
+                                  Book this service
                                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                                 </button>
                               </div>

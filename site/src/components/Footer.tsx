@@ -37,7 +37,7 @@ export const Footer = () => {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden">
         <motion.p
           style={{ y: wordY }}
-          className="no-select text-center font-serif text-[27vw] font-semibold leading-[0.8] tracking-[-0.06em] text-white/[0.06]"
+          className="no-select text-center font-serif text-[27vw] font-semibold leading-[0.8] tracking-[-0.06em] text-white/[0.04]"
         >
           ifleon
         </motion.p>

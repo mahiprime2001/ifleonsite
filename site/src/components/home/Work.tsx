@@ -7,6 +7,7 @@ import { EASE, SectionHeading } from "./SectionHeading";
 
 const PROJECTS = [
   {
+    slug: "ai-customer-analytics",
     client: "Regional financial services",
     title: "AI-powered fraud and customer analytics",
     result: "40%",
@@ -14,6 +15,7 @@ const PROJECTS = [
     stack: ["Python", "TensorFlow", "AWS SageMaker"],
   },
   {
+    slug: "devops-transformation",
     client: "Healthcare technology startup",
     title: "End-to-end CI/CD and release automation",
     result: "75%",
@@ -21,6 +23,7 @@ const PROJECTS = [
     stack: ["Jenkins", "Docker", "AWS"],
   },
   {
+    slug: "cloud-migration",
     client: "Manufacturing SMB",
     title: "Legacy-to-cloud migration and tuning",
     result: "50%",
@@ -28,6 +31,7 @@ const PROJECTS = [
     stack: ["AWS EC2", "S3", "Lambda"],
   },
   {
+    slug: "security-framework",
     client: "Educational institution",
     title: "Security programme aligned with DPDP",
     result: "ISO",
@@ -67,7 +71,7 @@ export function Work() {
               className="group relative border-b border-line transition-opacity duration-300 group-hover/list:opacity-50 hover:!opacity-100"
             >
               <div className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-500 ease-out group-hover:scale-y-100" />
-              <div className="relative grid items-center gap-6 py-9 md:grid-cols-[3rem_1.6fr_1fr_auto] md:gap-10 md:px-4">
+              <Link to={`/portfolio/${project.slug}`} className="relative grid items-center gap-6 py-9 md:grid-cols-[3rem_1.6fr_1fr_auto] md:gap-10 md:px-4">
                 <span className="font-mono text-xs text-ink-4">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-brand-700">{project.client}</p>
@@ -89,7 +93,7 @@ export function Work() {
                 <span className="hidden h-11 w-11 place-items-center rounded-full border border-line-strong text-ink-2 transition-all duration-300 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white md:grid">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
-              </div>
+              </Link>
             </motion.li>
           ))}
         </ul>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getPost } from "@/lib/content";
+import type { PostSummary } from "@/lib/api";
+import { getPost, getPosts } from "@/lib/content";
 import { DEFAULT_IMAGE, jsonLd, ORGANIZATION, SITE_URL } from "@/lib/seo";
 import { BlogPost } from "@/views/BlogPost";
 
@@ -36,9 +37,21 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   };
 }
 
+/* Three other posts to read next: most shared tags first, newest as the tie-break and the fallback. */
+function relatedPosts(all: PostSummary[], current: { slug: string; tags: string[] }) {
+  const tags = new Set(current.tags.map((t) => t.toLowerCase()));
+  return all
+    .filter((p) => p.slug !== current.slug)
+    .map((p) => ({ post: p, score: p.tags.filter((t) => tags.has(t.toLowerCase())).length }))
+    .sort((a, b) => b.score - a.score || b.post.publishedAt.localeCompare(a.post.publishedAt))
+    .slice(0, 3)
+    .map((r) => r.post);
+}
+
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = await loadPost((await params).slug);
   if (!post) notFound();
+  const related = relatedPosts(await getPosts(), post);
 
   const url = `${SITE_URL}/blog/${post.slug}`;
   return (
@@ -59,7 +72,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           keywords: post.tags.join(", "),
         })}
       />
-      <BlogPost post={post} />
+      <BlogPost post={post} related={related} />
     </>
   );
 }

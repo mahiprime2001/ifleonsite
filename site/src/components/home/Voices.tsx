@@ -34,7 +34,7 @@ export function Voices({ testimonials }: { testimonials: Testimonial[] }) {
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-10 right-[6%] select-none font-serif text-[22rem] leading-none text-brand-100"
+        className="pointer-events-none absolute top-6 right-[6%] select-none font-serif text-[22rem] leading-none text-brand-100"
       >
         &ldquo;
       </span>

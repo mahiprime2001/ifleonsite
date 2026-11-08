@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Brain, Cloud, GitBranch, Shield } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "@/lib/router";
 import { HeroStack } from "./HeroStack";
@@ -17,6 +17,17 @@ const FACTS = [
   { value: "AI · DevOps", label: "Core practice" },
   { value: "Founder-led", label: "Every engagement" },
 ];
+
+/* The four practices, in the same order as the stack's plates (top to bottom). */
+const PRACTICES = [
+  { title: "AI & data", text: "Models, analytics and assistants built into your product.", icon: Brain, href: "/services#ai-solutions" },
+  { title: "Delivery", text: "CI/CD pipelines, so every commit can ship safely.", icon: GitBranch, href: "/services#devops" },
+  { title: "Cloud", text: "Right-sized AWS and Azure, migrated and run for you.", icon: Cloud, href: "/services#cloud-migration" },
+  { title: "Security", text: "Hardening, monitoring and DPDP-aligned compliance.", icon: Shield, href: "/services#cybersecurity" },
+];
+
+/* How long the stack's idle tour rests on each practice. */
+const TOUR_MS = 3200;
 
 export const Hero = () => {
   const ref = useRef<HTMLElement | null>(null);
@@ -38,9 +49,10 @@ export const Hero = () => {
         aria-hidden
         className="absolute inset-0 iso-grid-bg opacity-50 [mask-image:radial-gradient(65%_55%_at_75%_35%,black,transparent)]"
       />
+      <CursorLight targetRef={ref} />
 
       <div className="shell relative">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8">
           <div>
             <motion.p
               className="eyebrow"
@@ -60,26 +72,7 @@ export const Hero = () => {
               >
                 Software that keeps your business
               </motion.span>
-              {/* Every word occupies the same grid cell, so the line never changes height or wraps differently. */}
-              <span className="relative inline-grid overflow-hidden pb-[0.1em] align-bottom">
-                {WORDS.map((word) => (
-                  <span key={word} aria-hidden className="invisible col-start-1 row-start-1 italic">
-                    {word}
-                  </span>
-                ))}
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={WORDS[wordIndex]}
-                    className="col-start-1 row-start-1 italic text-brand-700"
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.6, ease: EASE }}
-                  >
-                    {WORDS[wordIndex]}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
+              <RotatingWord word={WORDS[wordIndex]} />
             </h1>
 
             <motion.p
@@ -123,9 +116,9 @@ export const Hero = () => {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, delay: 0.15, ease: EASE }}
-            className="mx-auto -mb-10 mt-10 w-full max-w-[30rem] sm:mb-0 lg:mt-0 lg:max-w-[34rem]"
+            className="mx-auto mt-6 w-full max-w-[30rem] lg:mt-0 lg:max-w-[36rem]"
           >
-            <HeroStack />
+            <StackWithPractices />
           </motion.div>
         </div>
 
@@ -150,3 +143,126 @@ export const Hero = () => {
     </section>
   );
 };
+
+/* Every word occupies the same grid cell, so the line never changes height or wraps differently. */
+function RotatingWord({ word }: { word: string }) {
+  return (
+    <span className="relative inline-grid overflow-hidden pb-[0.1em] align-bottom">
+      {WORDS.map((w) => (
+        <span key={w} aria-hidden className="invisible col-start-1 row-start-1 italic">
+          {w}
+        </span>
+      ))}
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={word}
+          className="col-start-1 row-start-1 italic text-brand-700"
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
+          {word}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/*
+ * The stack with the four practices beneath it. Hovering a plate or a card highlights the pair and
+ * fans the stack open. When nobody is pointing at it, a slow tour steps through the practices, so the
+ * hero is alive on phones too (not with reduced motion).
+ */
+function StackWithPractices() {
+  const reduce = useReducedMotion();
+  const [hover, setHover] = useState<number | null>(null);
+  const [tour, setTour] = useState(0);
+
+  useEffect(() => {
+    if (reduce || hover !== null) return;
+    const timer = setInterval(() => setTour((t) => (t + 1) % PRACTICES.length), TOUR_MS);
+    return () => clearInterval(timer);
+  }, [reduce, hover]);
+
+  const active = hover ?? (reduce ? null : tour);
+
+  return (
+    <div onPointerLeave={() => setHover(null)}>
+      <HeroStack highlight={active ?? -1} onHover={setHover} spread={hover !== null} />
+      <ul className="-mt-4 grid grid-cols-2 gap-2 sm:mt-0">
+        {PRACTICES.map((p, i) => {
+          const Icon = p.icon;
+          const on = active === i;
+          return (
+            <li key={p.title}>
+              <Link
+                to={p.href}
+                onPointerEnter={() => setHover(i)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+                className={`relative flex h-full items-start gap-3 overflow-hidden rounded-2xl border p-3.5 transition-all duration-300 ${
+                  on ? "border-brand-700 bg-brand-900 text-paper shadow-lift" : "border-line bg-white/70 text-ink hover:bg-white"
+                }`}
+              >
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors ${on ? "bg-brand-700 text-white" : "bg-brand-50 text-brand-700"}`}>
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1 font-serif text-lg leading-tight">
+                    {p.title}
+                    <ArrowUpRight className={`h-3.5 w-3.5 transition-opacity ${on ? "opacity-100" : "opacity-0"}`} />
+                  </span>
+                  <span className={`mt-0.5 block text-xs leading-snug ${on ? "text-brand-100/80" : "text-ink-3"}`}>{p.text}</span>
+                </span>
+                {/* The idle tour's timer: a thin line filling along the bottom of the current card */}
+                {on && hover === null && !reduce && (
+                  <motion.span
+                    key={`tour-${tour}`}
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-[2px] bg-brand-300"
+                    initial={{ width: "0%" }}
+                    animate={{ width: "100%" }}
+                    transition={{ duration: TOUR_MS / 1000, ease: "linear" }}
+                  />
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* A soft green light that follows the pointer across the hero (mouse only, never with reduced motion). */
+function CursorLight({ targetRef }: { targetRef: React.RefObject<HTMLElement | null> }) {
+  const light = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const section = targetRef.current;
+    const el = light.current;
+    if (!section || !el) return;
+    if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const onMove = (e: PointerEvent) => {
+      const box = section.getBoundingClientRect();
+      el.style.setProperty("--x", `${e.clientX - box.left}px`);
+      el.style.setProperty("--y", `${e.clientY - box.top}px`);
+      el.style.opacity = "1";
+    };
+    const onLeave = () => (el.style.opacity = "0");
+    section.addEventListener("pointermove", onMove);
+    section.addEventListener("pointerleave", onLeave);
+    return () => {
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
+    };
+  }, [targetRef]);
+  return (
+    <div
+      ref={light}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500"
+      style={{ background: "radial-gradient(520px circle at var(--x, 50%) var(--y, 30%), rgba(46,122,85,0.14), transparent 60%)" }}
+    />
+  );
+}

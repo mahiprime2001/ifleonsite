@@ -1,4 +1,4 @@
-import type { Post, PostSummary, Testimonial } from "./api";
+import type { Post, PostSummary, Project, ProjectSummary, Testimonial } from "./api";
 
 /*
  * Server-side reads from the dashboard's public API. Responses are cached for a minute (ISR), so a
@@ -47,6 +47,15 @@ export function getPosts() {
 
 export async function getPost(slug: string) {
   return (await get<{ post: Post }>(`/posts/${encodeURIComponent(slug)}`, ["posts", `post:${slug}`]))?.post ?? null;
+}
+
+/* Projects from the dashboard. A dashboard without the endpoint yet (404) simply means no projects. */
+export function getProjects() {
+  return orEmptyDuringBuild(async () => (await get<{ projects: ProjectSummary[] }>("/projects", ["projects"]))?.projects ?? [], []);
+}
+
+export async function getProject(slug: string) {
+  return (await get<{ project: Project }>(`/projects/${encodeURIComponent(slug)}`, ["projects", `project:${slug}`]))?.project ?? null;
 }
 
 /* Testimonials are a nice-to-have on the home page: never let them take the page down. */

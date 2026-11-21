@@ -1,0 +1,61 @@
+import {
+  siDocker,
+  siDotnet,
+  siElectron,
+  siFirebase,
+  siFlask,
+  siGithubactions,
+  siHuggingface,
+  siJenkins,
+  siKubernetes,
+  siLangchain,
+  siLinux,
+  siMysql,
+  siPostgresql,
+  siPython,
+  siPytorch,
+  siReact,
+  siSqlite,
+  siSupabase,
+  siTailwindcss,
+  siTauri,
+  siTensorflow,
+  siTerraform,
+  siTypescript,
+  type SimpleIcon,
+} from "simple-icons";
+
+/*
+ * For each tool on the Tech stack page: its logo (Simple Icons; AWS and Azure aren't in the set for
+ * trademark reasons, so they get none) and the names it goes by in our projects' GitHub languages,
+ * topics and tags, used to count and filter the projects that use it.
+ */
+export type Tool = { icon?: SimpleIcon; aliases: string[] };
+
+export const TOOLS: Record<string, Tool> = {
+  Python: { icon: siPython, aliases: ["python"] },
+  TensorFlow: { icon: siTensorflow, aliases: ["tensorflow"] },
+  PyTorch: { icon: siPytorch, aliases: ["pytorch"] },
+  LangChain: { icon: siLangchain, aliases: ["langchain"] },
+  "Hugging Face": { icon: siHuggingface, aliases: ["huggingface", "hugging-face", "transformers"] },
+  AWS: { aliases: ["aws", "amazon-web-services", "lambda", "s3"] },
+  "Microsoft Azure": { aliases: ["azure"] },
+  Docker: { icon: siDocker, aliases: ["docker", "dockerfile"] },
+  Kubernetes: { icon: siKubernetes, aliases: ["kubernetes", "k8s"] },
+  Jenkins: { icon: siJenkins, aliases: ["jenkins"] },
+  "GitHub Actions": { icon: siGithubactions, aliases: ["github-actions"] },
+  Terraform: { icon: siTerraform, aliases: ["terraform", "hcl"] },
+  MySQL: { icon: siMysql, aliases: ["mysql"] },
+  PostgreSQL: { icon: siPostgresql, aliases: ["postgresql", "postgres", "plpgsql"] },
+  SQLite: { icon: siSqlite, aliases: ["sqlite"] },
+  Firebase: { icon: siFirebase, aliases: ["firebase"] },
+  Supabase: { icon: siSupabase, aliases: ["supabase"] },
+  Flask: { icon: siFlask, aliases: ["flask"] },
+  ".NET": { icon: siDotnet, aliases: ["c#", "dotnet", ".net"] },
+  React: { icon: siReact, aliases: ["react", "reactjs"] },
+  TypeScript: { icon: siTypescript, aliases: ["typescript"] },
+  "Tailwind CSS": { icon: siTailwindcss, aliases: ["tailwind", "tailwindcss", "tailwind-css"] },
+  Tauri: { icon: siTauri, aliases: ["tauri"] },
+  Electron: { icon: siElectron, aliases: ["electron"] },
+  "Linux hardening": { icon: siLinux, aliases: ["linux"] },
+};

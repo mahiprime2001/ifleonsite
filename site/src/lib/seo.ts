@@ -42,6 +42,11 @@ export const PAGES = {
     description:
       "A showcase of recent engagements across AI, DevOps, cloud, and security — each delivering measurable business outcomes.",
   },
+  "/projects": {
+    title: "Projects — Open Source & Products | IFLEON",
+    description:
+      "Software IFLEON has built and published: AI toolkits, developer tools, web services and products, most of them open source on GitHub.",
+  },
   "/tech-stack": {
     title: "Tech Stack | IFLEON",
     description: "The platforms, languages, and tooling IFLEON uses to build secure, scalable, and future-ready solutions.",
@@ -72,7 +77,8 @@ export function pageMetadata(path: PagePath): Metadata {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: path },
+    // Pages replace the layout's `alternates`, so the RSS link is repeated here.
+    alternates: { canonical: path, types: { "application/rss+xml": [{ url: "/feed.xml", title: "IFLEON Blog" }] } },
     openGraph: { title, description, url: path, type: "website" },
     twitter: { title, description },
   };

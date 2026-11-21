@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Contact } from "@/components/Contact";
 import { Hero } from "@/components/Hero";
+import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { Founder } from "@/components/home/Founder";
 import { Journal } from "@/components/home/Journal";
 import { Marquee } from "@/components/home/Marquee";
@@ -9,14 +10,16 @@ import { Practice } from "@/components/home/Practice";
 import { Process } from "@/components/home/Process";
 import { Voices } from "@/components/home/Voices";
 import { Work } from "@/components/home/Work";
-import { getPosts, getTestimonials } from "@/lib/content";
+import { getPosts, getProjects, getTestimonials } from "@/lib/content";
 import { jsonLd, ORGANIZATION, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60; // seconds; keep in step with REVALIDATE_SECONDS in lib/content.ts
 export const metadata: Metadata = pageMetadata("/");
 
 export default async function HomePage() {
-  const [testimonials, posts] = await Promise.all([getTestimonials(), getPosts()]);
+  // Projects are a nice-to-have here: if they can't load, the section is simply left out.
+  const [testimonials, posts, projects] = await Promise.all([getTestimonials(), getPosts(), getProjects().catch(() => [])]);
+  const featured = projects.filter((p) => p.featured).slice(0, 4);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ "@context": "https://schema.org", ...ORGANIZATION })} />
@@ -25,6 +28,7 @@ export default async function HomePage() {
       <Practice />
       <Process />
       <Work />
+      <FeaturedProjects projects={featured} />
       <Numbers articles={posts.length} />
       <Founder />
       <Voices testimonials={testimonials} />

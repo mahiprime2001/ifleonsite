@@ -13,8 +13,9 @@ const nextConfig: NextConfig = {
   deploymentId: process.env.NEXT_DEPLOYMENT_ID || `build-${Date.now().toString(36)}`,
   async redirects() {
     return [
-      { source: "/feed", destination: "/blog", permanent: true },
-      { source: "/feed/", destination: "/blog", permanent: true },
+      // WordPress's feed address, still in readers' subscriptions: send it to the RSS feed.
+      { source: "/feed", destination: "/feed.xml", permanent: false },
+      { source: "/feed/", destination: "/feed.xml", permanent: false },
       { source: "/wp-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/post-sitemap.xml", destination: "/sitemap.xml", permanent: true },

@@ -25,6 +25,35 @@ export interface Post extends PostSummary {
   readingMinutes: number;
 }
 
+/* A project from the dashboard (ifleon.com/projects), usually a GitHub repo. */
+export interface ProjectSummary {
+  slug: string;
+  title: string;
+  summary: string | null;
+  category: string | null;
+  tags: string[];
+  imageUrl: string | null;
+  demoUrl: string | null;
+  repoUrl: string | null;
+  featured: boolean;
+  github: {
+    fullName: string;
+    language: string | null;
+    /* Bytes per language. */
+    languages: Record<string, number>;
+    topics: string[];
+    stars: number;
+    forks: number;
+    license: string | null;
+    pushedAt: string | null;
+  } | null;
+  updatedAt: string;
+}
+
+export interface Project extends ProjectSummary {
+  bodyHtml: string | null;
+}
+
 export interface Testimonial {
   id: number;
   name: string;

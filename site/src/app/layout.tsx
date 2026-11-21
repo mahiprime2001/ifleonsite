@@ -5,7 +5,7 @@ import { Toaster } from "sonner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Interactions } from "@/components/Interactions";
-import { DEFAULT_IMAGE, PAGES, SITE_URL } from "@/lib/seo";
+import { PAGES, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,9 +22,11 @@ export const metadata: Metadata = {
     "Azure",
     "machine learning",
   ],
-  openGraph: { siteName: "IFLEON", type: "website", locale: "en_IN", images: [DEFAULT_IMAGE] },
-  twitter: { card: "summary", images: [DEFAULT_IMAGE] },
+  // Share images come from the opengraph-image.tsx files (a card per page, post and project).
+  openGraph: { siteName: "IFLEON", type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
+  alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: "IFLEON Blog" }] } },
   referrer: "strict-origin-when-cross-origin",
 };
 

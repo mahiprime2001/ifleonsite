@@ -13,6 +13,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const COMPANY = [
   { label: "About", to: "/#about" },
   { label: "Our work", to: "/portfolio" },
+  { label: "Projects", to: "/projects" },
   { label: "Team", to: "/team" },
   { label: "Pricing", to: "/pricing" },
   { label: "FAQ", to: "/faq" },

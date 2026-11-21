@@ -33,7 +33,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       modifiedTime: post.updatedAt,
       tags: post.tags,
     },
-    twitter: { card: post.coverImageUrl ? "summary_large_image" : "summary", title, description, images: [image] },
+    // Without a cover, X falls back to the generated share card (opengraph-image.tsx).
+    twitter: { card: "summary_large_image", title, description, ...(post.coverImageUrl ? { images: [post.coverImageUrl] } : {}) },
   };
 }
 

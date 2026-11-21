@@ -9,6 +9,7 @@ import { Logo } from "./Logo";
 const NAV = [
   { label: "Services", path: "/services" },
   { label: "Work", path: "/portfolio" },
+  { label: "Projects", path: "/projects" },
   { label: "Team", path: "/team" },
   { label: "Blog", path: "/blog" },
   { label: "Pricing", path: "/pricing" },

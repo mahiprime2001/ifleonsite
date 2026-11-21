@@ -65,7 +65,7 @@ export function Voices({ testimonials }: { testimonials: Testimonial[] }) {
                   </span>
                 </span>
                 {rating > 0 && (
-                  <span className="flex gap-0.5" aria-label={`Rated ${rating} out of 5`}>
+                  <span className="flex gap-0.5" role="img" aria-label={`Rated ${rating} out of 5`}>
                     {Array.from({ length: rating }, (_, i) => (
                       <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
                     ))}

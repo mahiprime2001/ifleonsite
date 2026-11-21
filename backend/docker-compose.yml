@@ -68,6 +68,15 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_MODEL: ${NVIDIA_MODEL:-}
+      # Optional: raises the GitHub import's limit from 60 to 5,000 requests an hour (a token with no scopes is enough).
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      # Optional: email alerts for new contact messages, through a mailbox's SMTP (see .env.example).
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      NOTIFY_EMAIL: ${NOTIFY_EMAIL:-}
+      DASHBOARD_URL: ${DASHBOARD_URL:-https://dashboard.ifleon.com}
     volumes:
       - uploads:/app/uploads
     ports:

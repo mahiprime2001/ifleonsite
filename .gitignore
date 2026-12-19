@@ -28,7 +28,8 @@ dist-ssr
 # AICE memory
 .aice/
 
-# Separate repositories, checked out here: github.com/mahiprime2001/mahendra-portfolio and
-# github.com/mahiprime2001/ifleon-dashboard (both private)
+# Separate private repositories, checked out here: mahendra-portfolio, ifleon-dashboard and
+# ifleon-server (in backend/)
 /portfolio/
 /dashboard/
+/backend/

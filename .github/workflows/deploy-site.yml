@@ -1,3 +1,5 @@
+# Pushes are only checked here; the server deploys them itself within 5 minutes (ifleon-server, watch.sh).
+# The deploy job is a manual spare.
 # Public site (ifleon.com): check the code, then rebuild its Docker container on the VPS.
 # Runs on every push to main that touches site/, or by hand from the Actions tab.
 # The SSH key in VPS_SSH_KEY can only run /opt/ifleon/deploy.sh on the server (see backend/deploy.sh),
@@ -39,6 +41,7 @@ jobs:
         run: npx eslint .
 
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 20

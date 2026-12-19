@@ -63,7 +63,7 @@ export const Hero = () => {
               Infinite possibilities, logical solutions
             </motion.p>
 
-            <h1 className="mt-6 font-serif text-[2.7rem] font-normal leading-[1.03] tracking-tightest text-ink sm:text-6xl lg:text-[4.6rem]">
+            <h1 className="mt-6 font-serif text-[2.7rem] font-normal leading-[1.03] tracking-tightest text-ink sm:text-6xl lg:text-[4.6rem] 2xl:text-[5.8rem]">
               <motion.span
                 className="block"
                 initial={{ opacity: 0, y: 24 }}
@@ -116,7 +116,7 @@ export const Hero = () => {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, delay: 0.15, ease: EASE }}
-            className="mx-auto mt-6 w-full max-w-[30rem] lg:mt-0 lg:max-w-[36rem]"
+            className="mx-auto mt-6 w-full max-w-[30rem] lg:mt-0 lg:max-w-[36rem] 2xl:mr-0 2xl:max-w-[40rem]"
           >
             <StackWithPractices />
           </motion.div>

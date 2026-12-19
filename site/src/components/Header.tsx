@@ -63,8 +63,8 @@ export const Header = () => {
           <div
             className={`mx-auto flex h-16 items-center justify-between transition-all duration-500 ${
               scrolled
-                ? "max-w-[1200px] rounded-full border border-line/80 bg-paper/80 px-4 shadow-soft backdrop-blur-xl sm:px-5"
-                : "max-w-[1240px] border border-transparent px-5 sm:px-8"
+                ? "max-w-[calc(var(--shell)-40px)] rounded-full border border-line/80 bg-paper/80 px-4 shadow-soft backdrop-blur-xl sm:px-5"
+                : "max-w-[var(--shell)] border border-transparent px-5 sm:px-8"
             }`}
           >
             <Link to="/" aria-label="IFLEON home" className="rounded-lg">

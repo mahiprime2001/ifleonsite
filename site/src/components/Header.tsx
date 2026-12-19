@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Link, useLocation } from "@/lib/router";
+import { isLayoutJump } from "@/lib/useDownwardTrack";
 import { Logo } from "./Logo";
 
 const NAV = [
@@ -32,7 +33,7 @@ export const Header = () => {
   useMotionValueEvent(scrollY, "change", (y) => {
     const previous = scrollY.getPrevious() ?? 0;
     setScrolled(y > 16);
-    setHidden(y > 240 && y > previous && !menuOpen);
+    if (!isLayoutJump()) setHidden(y > 240 && y > previous && !menuOpen);
   });
 
   // Close the mobile menu after navigating.

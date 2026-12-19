@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Check } from "lucide-react";
+import { useDownwardTrack } from "@/lib/useDownwardTrack";
 import { EASE } from "./SectionHeading";
 
 const STEPS = [
@@ -48,16 +49,17 @@ const centreAt = (i: number, p: number) => TRACK.lead + i * (TRACK.card + TRACK.
 /*
  * Desktop: the section pins and the steps travel sideways as you scroll (a horizontal track driven
  * by vertical scroll). The card passing the reading line lifts and its sketch turns dark; a labelled
- * step tracker underneath fills as you go. Small screens get a vertical timeline with the same sketches.
+ * step tracker underneath fills as you go. It plays only on the way down; going up, the section is one
+ * ordinary screen to scroll past (lib/useDownwardTrack). Small screens get a vertical timeline with the same sketches.
  */
 export function Process() {
   const ref = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["0vw", `-${TRACK.travel}vw`]);
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const { progress: scrollProgress, collapsed } = useDownwardTrack(ref);
+  const x = useTransform(scrollProgress, [0, 1], ["0vw", `-${TRACK.travel}vw`]);
+  const progress = useSpring(scrollProgress, { stiffness: 120, damping: 30 });
   const [active, setActive] = useState(0);
 
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
+  useMotionValueEvent(scrollProgress, "change", (p) => {
     let best = 0;
     for (let i = 1; i < STEPS.length; i++) {
       if (Math.abs(centreAt(i, p) - TRACK.readingLine) < Math.abs(centreAt(best, p) - TRACK.readingLine)) best = i;
@@ -66,7 +68,7 @@ export function Process() {
   });
 
   return (
-    <section ref={ref} aria-labelledby="process-title" className="relative bg-paper-2/70 lg:h-[330vh]">
+    <section ref={ref} aria-labelledby="process-title" className={`relative bg-paper-2/70 ${collapsed ? "lg:h-screen" : "lg:h-[330vh]"}`}>
       {/* Desktop: pinned horizontal track */}
       <div className="hidden h-screen overflow-hidden lg:sticky lg:top-0 lg:flex lg:items-center">
         <motion.div style={{ x }} className="flex items-stretch gap-[3vw] pl-[6vw]">

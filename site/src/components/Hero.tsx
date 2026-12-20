@@ -54,43 +54,21 @@ export const Hero = () => {
       <div className="shell relative">
         <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8">
           <div>
-            <motion.p
-              className="eyebrow"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE }}
-            >
+            <p className="eyebrow">
               Infinite possibilities, logical solutions
-            </motion.p>
+            </p>
 
             <h1 className="mt-6 font-serif text-[2.7rem] font-normal leading-[1.03] tracking-tightest text-ink sm:text-6xl lg:text-[4.6rem] 2xl:text-[5.8rem]">
-              <motion.span
-                className="block"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-              >
-                Software that keeps your business
-              </motion.span>
+              <span className="block">Software that keeps your business</span>
               <RotatingWord word={WORDS[wordIndex]} />
             </h1>
 
-            <motion.p
-              className="mt-7 max-w-[34rem] text-lg leading-relaxed text-ink-2 md:text-xl"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
-            >
+            <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-ink-2 md:text-xl">
               IFLEON builds AI-powered software, automates delivery pipelines and runs secure cloud systems for
               businesses across India. One founder-led team, from first commit to production.
-            </motion.p>
+            </p>
 
-            <motion.div
-              className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
-            >
+            <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
               <Link to="/#contact" className="btn-primary shine-on-hover group !px-7 !py-3.5 text-[0.95rem]">
                 Book a free consultation
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -99,23 +77,15 @@ export const Hero = () => {
                 See what we build
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-            </motion.div>
+            </div>
 
-            <motion.p
-              className="mt-6 text-sm text-ink-3"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.7 }}
-            >
+            <p className="mt-6 text-sm text-ink-3">
               Free first consultation · Reply within 24 hours
-            </motion.p>
+            </p>
           </div>
 
           <motion.div
             style={{ y: visualY }}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.15, ease: EASE }}
             className="mx-auto mt-6 w-full max-w-[30rem] lg:mt-0 lg:max-w-[36rem] 2xl:mr-0 2xl:max-w-[40rem]"
           >
             <StackWithPractices />
@@ -123,12 +93,7 @@ export const Hero = () => {
         </div>
 
         {/* Credibility row */}
-        <motion.dl
-          className="mt-16 grid grid-cols-2 border-t border-line md:mt-24 md:grid-cols-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.9 }}
-        >
+        <dl className="mt-16 grid grid-cols-2 border-t border-line md:mt-24 md:grid-cols-4">
           {FACTS.map((fact, i) => (
             <div
               key={fact.label}
@@ -138,7 +103,7 @@ export const Hero = () => {
               <dd className="mt-2 font-serif text-[1.45rem] text-ink md:text-[1.7rem]">{fact.value}</dd>
             </div>
           ))}
-        </motion.dl>
+        </dl>
       </div>
     </section>
   );

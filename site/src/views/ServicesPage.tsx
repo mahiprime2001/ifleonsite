@@ -114,7 +114,7 @@ export default function ServicesPage() {
 
       <section className="py-16 md:py-24">
         <div className="shell">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={group}
               initial={{ opacity: 0, y: 20 }}

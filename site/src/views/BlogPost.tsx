@@ -34,7 +34,7 @@ export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSum
 
       <article className="pb-8 pt-32 md:pt-40">
         <header className="mx-auto max-w-3xl px-5 sm:px-8">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+          <div>
             <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-medium text-ink-3 hover:text-ink">
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               Journal
@@ -44,36 +44,19 @@ export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSum
                 {post.tags.slice(0, 3).map((t) => `#${t}`).join("  ")}
               </p>
             )}
-          </motion.div>
+          </div>
 
           <h1 className="mt-5 overflow-hidden pb-[0.08em] font-serif text-[2.4rem] font-normal leading-[1.08] tracking-tightest sm:text-5xl md:text-6xl">
-            <motion.span
-              className="block"
-              initial={{ y: "100%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-            >
-              {post.title}
-            </motion.span>
+            <span className="block">{post.title}</span>
           </h1>
 
           {post.excerpt && (
-            <motion.p
-              className="mt-6 text-xl leading-relaxed text-ink-2"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3, ease: EASE }}
-            >
+            <p className="mt-6 text-xl leading-relaxed text-ink-2">
               {post.excerpt}
-            </motion.p>
+            </p>
           )}
 
-          <motion.dl
-            className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4 text-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, delay: 0.45 }}
-          >
+          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4 text-sm">
             {[
               { label: "By", value: post.authorName || "IFLEON" },
               { label: "Published", value: formatLongDate(post.publishedAt) },
@@ -85,20 +68,15 @@ export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSum
                 <dd className="font-medium text-ink">{item.value}</dd>
               </div>
             ))}
-          </motion.dl>
+          </dl>
         </header>
 
         {post.coverImageUrl && (
-          <motion.div
-            className="mx-auto mt-12 max-w-5xl px-5 sm:px-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.4, ease: EASE }}
-          >
+          <div className="mx-auto mt-12 max-w-5xl px-5 sm:px-8">
             {/* Cover images live on the dashboard; plain <img> keeps them out of Next's image optimizer. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={post.coverImageUrl} alt="" className="aspect-[2/1] w-full rounded-[1.5rem] object-cover shadow-lift" />
-          </motion.div>
+          </div>
         )}
 
         <div className="mx-auto mt-12 max-w-3xl px-5 sm:px-8 xl:grid xl:max-w-[1240px] xl:grid-cols-[13rem_minmax(0,46rem)_13rem] xl:justify-between xl:gap-10">

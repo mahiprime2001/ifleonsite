@@ -8,9 +8,9 @@ import { Link } from "@/lib/router";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /*
- * The opening of every inner page: eyebrow, a large serif title that rises out of a mask, an intro
- * line and an optional aside (stats, filters, a call to action). Same rhythm everywhere, so pages
- * feel like one publication.
+ * The opening of every inner page: eyebrow, a large serif title, an intro line and an
+ * optional aside (stats, filters, a call to action). Same rhythm everywhere, so pages feel like one
+ * publication. Nothing here starts hidden, so it is readable before JavaScript loads.
  */
 export function PageIntro({
   eyebrow,
@@ -28,43 +28,22 @@ export function PageIntro({
       <div aria-hidden className="absolute inset-0 mesh-bg" />
       <div className="shell relative grid gap-10 lg:grid-cols-[1.4fr_0.6fr] lg:items-end">
         <div>
-          <motion.p
-            className="eyebrow"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE }}
-          >
+          <p className="eyebrow">
             {eyebrow}
-          </motion.p>
+          </p>
           <h1 className="mt-6 overflow-hidden pb-[0.08em] font-serif text-[2.6rem] font-normal leading-[1.03] tracking-tightest sm:text-6xl lg:text-[4.6rem]">
-            <motion.span
-              className="block"
-              initial={{ y: "105%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.95, delay: 0.1, ease: EASE }}
-            >
-              {title}
-            </motion.span>
+            <span className="block">{title}</span>
           </h1>
           {intro && (
-            <motion.p
-              className="mt-7 max-w-2xl text-lg leading-relaxed text-ink-2 md:text-xl"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
-            >
+            <p className="mt-7 max-w-2xl text-lg leading-relaxed text-ink-2 md:text-xl">
               {intro}
-            </motion.p>
+            </p>
           )}
         </div>
         {aside && (
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
-          >
+          <div>
             {aside}
-          </motion.div>
+          </div>
         )}
       </div>
     </section>

@@ -128,7 +128,7 @@ export default function ProjectsPage({ projects }: { projects: ProjectSummary[] 
 
               <LayoutGroup>
                 <motion.ul layout className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence mode="popLayout" initial={false}>
                     {shown.map((p) => (
                       <motion.li
                         key={p.slug}

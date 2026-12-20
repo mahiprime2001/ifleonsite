@@ -66,7 +66,7 @@ export default function PortfolioPage() {
         <div className="shell">
           <LayoutGroup>
             <motion.ul layout className="grid gap-6 md:grid-cols-2">
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map((project) => (
                   <motion.li
                     key={project.title}

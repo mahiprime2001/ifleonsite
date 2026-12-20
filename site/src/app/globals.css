@@ -154,6 +154,10 @@
     mix-blend-mode: multiply;
   }
 
+  /* Page entrance (template.tsx). Movement only: fading from opacity 0 would delay the first readable paint. */
+  @keyframes page-rise { from { transform: translateY(14px); } }
+  .page-rise { animation: page-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
   @keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
   .animate-float { animation: float-y 6s ease-in-out infinite; }
   .animate-float-slow { animation: float-y 9s ease-in-out infinite; }

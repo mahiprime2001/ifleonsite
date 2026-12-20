@@ -139,7 +139,7 @@ export const Blog = ({ posts }: { posts: PostSummary[] }) => {
       <section className="pb-24 md:pb-32">
         <div className="shell">
           {featured && (
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
+            <div>
               <Link
                 to={`/blog/${featured.slug}`}
                 className="group mb-10 grid overflow-hidden rounded-[1.75rem] bg-brand-900 text-paper shadow-lift md:grid-cols-[1.4fr_1fr]"
@@ -167,7 +167,7 @@ export const Blog = ({ posts }: { posts: PostSummary[] }) => {
                   </svg>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           )}
 
           {visible.length === 0 && !featured ? (

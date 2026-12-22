@@ -183,6 +183,18 @@
   .animate-marquee { animation: marquee 36s linear infinite; }
   .no-select { user-select: none; -webkit-user-select: none; }
 
+  /* Aria, the chat receptionist (components/Aria.tsx): blinks, waves, bobs; her speech bubble pops in */
+  @keyframes aria-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  .aria-blink { transform-box: fill-box; transform-origin: center; animation: aria-blink 4.5s infinite; }
+  @keyframes aria-wave { 0%, 60%, 100% { transform: rotate(0deg); } 70% { transform: rotate(-18deg); } 80% { transform: rotate(10deg); } 90% { transform: rotate(-12deg); } }
+  .aria-wave { transform-box: fill-box; transform-origin: 20% 90%; animation: aria-wave 3.2s ease-in-out infinite; }
+  @keyframes aria-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .aria-bob { animation: aria-bob 3.6s ease-in-out infinite; }
+  @keyframes aria-pop { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+  .aria-pop { transform-origin: bottom right; animation: aria-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes aria-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+  .aria-dot { display: inline-block; animation: aria-dot 1.1s ease-in-out infinite; }
+
   /* Lets the browser skip off-screen sections */
   .cv-auto {
     content-visibility: auto;

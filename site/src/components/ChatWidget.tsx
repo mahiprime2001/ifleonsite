@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
+import { Aria } from "./Aria";
 
 /*
  * The front-desk receptionist (dashboard: Messages, Website chat). Shows only when switched on there.
+ * Aria (Aria.tsx) waits in the corner and, a moment after the page opens, says hello in a speech
+ * bubble, so visitors know an AI assistant is there to chat; closing the bubble keeps it closed for
+ * the rest of the visit.
  * Like a real receptionist it asks the visitor's name and an email or phone in the chat before helping;
  * the dashboard decides what to say. The browser keeps the chat's token so a visitor can come back to
  * the same chat later.
@@ -15,6 +19,8 @@ type Status = { enabled: boolean; name?: string; greeting?: string };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
 
 const STORE = "ifleon-chat";
+const HELLO_SHOWN = "ifleon-aria-hello";
+const HELLO_AFTER_MS = 2500;
 
 async function call<T>(body: object): Promise<Result<T>> {
   try {
@@ -34,6 +40,7 @@ export function ChatWidget() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hello, setHello] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -69,7 +76,24 @@ export function ChatWidget() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // Say hello once per visit, a moment after the page opens.
+  useEffect(() => {
+    if (!status?.enabled || sessionStorage.getItem(HELLO_SHOWN)) return;
+    const timer = setTimeout(() => setHello(true), HELLO_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [status?.enabled]);
+
   if (!status?.enabled) return null;
+
+  function dismissHello() {
+    setHello(false);
+    sessionStorage.setItem(HELLO_SHOWN, "1");
+  }
+
+  function toggle() {
+    dismissHello();
+    setOpen((o) => !o);
+  }
   const receptionist = status.name || "IFLEON";
 
   /* The chat starts on the first message, so just opening the window doesn't create one. */
@@ -130,8 +154,9 @@ export function ChatWidget() {
         >
           <header className="flex items-center justify-between gap-3 bg-brand-900 px-5 py-4 text-white">
             <div className="flex items-center gap-3">
-              <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-brand-700 font-semibold">
-                {receptionist.charAt(0).toUpperCase()}
+              <span className="relative">
+                <Aria size={40} className="rounded-full ring-2 ring-white/30" />
+                <span aria-hidden className="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-brand-900" />
               </span>
               <div>
                 <p className="font-semibold">{receptionist}</p>
@@ -144,20 +169,30 @@ export function ChatWidget() {
           </header>
 
           <ol ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-            {shown.map((l, i) => (
-              <li
-                key={i}
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm ${
-                  l.role === "visitor" ? "ml-auto rounded-tr-sm bg-brand-700 text-white" : "rounded-tl-sm bg-paper text-ink"
-                }`}
-              >
-                {l.content}
-              </li>
-            ))}
+            {shown.map((l, i) =>
+              l.role === "visitor" ? (
+                <li key={i} className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-brand-700 px-4 py-2.5 text-sm text-white">
+                  {l.content}
+                </li>
+              ) : (
+                <li key={i} className="flex max-w-[90%] items-end gap-2">
+                  {/* Her face beside the last of her messages in a row, like a messenger. */}
+                  <span className="w-7 shrink-0">{shown[i + 1]?.role !== "bot" && <Aria size={28} />}</span>
+                  <span className="whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-sm text-ink">{l.content}</span>
+                </li>
+              ),
+            )}
             {busy && (
-              <li className="w-fit rounded-2xl rounded-tl-sm bg-paper px-4 py-2.5 text-sm text-ink-3">
-                <span className="sr-only">{receptionist} is typing</span>
-                <span aria-hidden>…</span>
+              <li className="flex items-end gap-2">
+                <Aria size={28} />
+                <span className="rounded-2xl rounded-bl-sm bg-paper px-4 py-3 text-ink-3">
+                  <span className="sr-only">{receptionist} is typing</span>
+                  <span aria-hidden className="flex gap-1">
+                    <span className="aria-dot size-1.5 rounded-full bg-current" />
+                    <span className="aria-dot size-1.5 rounded-full bg-current [animation-delay:0.15s]" />
+                    <span className="aria-dot size-1.5 rounded-full bg-current [animation-delay:0.3s]" />
+                  </span>
+                </span>
               </li>
             )}
           </ol>
@@ -204,14 +239,45 @@ export function ChatWidget() {
         </section>
       )}
 
+      {hello && !open && (
+        <div role="status" className="aria-pop surface relative mr-2 max-w-[16rem] p-4 pr-9 text-sm text-ink shadow-lift">
+          <button type="button" onClick={toggle} className="text-left">
+            {visitor ? (
+              <>
+                Welcome back, {visitor}! 👋 <span className="text-ink-2">Shall we carry on with our chat?</span>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold">Hi! I&apos;m {receptionist} 👋</span>
+                <span className="mt-1 block text-ink-2">I&apos;m the AI assistant here. Ask me anything about IFLEON, I&apos;m happy to help.</span>
+              </>
+            )}
+          </button>
+          <button type="button" onClick={dismissHello} aria-label="Hide this message" className="absolute right-2 top-2 rounded-full p-1 text-ink-3 hover:bg-paper hover:text-ink">
+            <X className="size-3.5" aria-hidden />
+          </button>
+          {/* the tail of the speech bubble, pointing at Aria */}
+          <span aria-hidden className="absolute -bottom-1.5 right-6 size-3 rotate-45 border-b border-r border-line bg-white" />
+        </div>
+      )}
+
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
-        aria-label={open ? "Close chat" : `Chat with ${receptionist}`}
-        className="flex size-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lift transition hover:bg-brand-800 active:translate-y-px"
+        aria-label={open ? "Close chat" : `Chat with ${receptionist}, the AI assistant`}
+        className={`group relative flex size-16 items-center justify-center rounded-full shadow-lift transition active:translate-y-px ${
+          open ? "bg-brand-700 text-white hover:bg-brand-800" : "aria-bob bg-white ring-4 ring-white hover:ring-brand-100 hover:[animation-play-state:paused] focus-visible:[animation-play-state:paused]"
+        }`}
       >
-        {open ? <X className="size-6" aria-hidden /> : <MessageCircle className="size-6" aria-hidden />}
+        {open ? (
+          <X className="size-6" aria-hidden />
+        ) : (
+          <>
+            <Aria size={64} wave={hello} className="rounded-full" />
+            <span aria-hidden className="absolute bottom-0.5 right-0.5 size-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
+          </>
+        )}
       </button>
     </div>
   );

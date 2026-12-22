@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ArrowUpRight, Github, Search, Star } from "lucide-react";
+import { ArrowUpRight, Download, Github, Lock, Search, Star } from "lucide-react";
 import { Link } from "@/lib/router";
 import type { ProjectSummary } from "../lib/api";
+import { hasDownloads } from "../lib/downloads";
 import { languageColor, languageShares } from "../lib/languages";
 import { IntroFacts, PageCta, PageIntro } from "../components/PageIntro";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const DOWNLOADS = "Downloads";
 const monthYear = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /* /projects: featured projects up top, then everything else, filterable by category and searchable. */
@@ -23,7 +25,12 @@ export default function ProjectsPage({ projects }: { projects: ProjectSummary[] 
     if (q) setQuery(q);
   }, []);
 
-  const categories = useMemo(() => ["All", ...new Set(projects.map((p) => p.category).filter((c): c is string => !!c))], [projects]);
+  // "Downloads" is a filter of its own: every project that has an app to download.
+  const categories = useMemo(
+    () => ["All", ...(projects.some(hasDownloads) ? [DOWNLOADS] : []), ...new Set(projects.map((p) => p.category).filter((c): c is string => !!c && c !== DOWNLOADS))],
+    [projects],
+  );
+  const inCategory = (p: ProjectSummary, c: string) => c === "All" || (c === DOWNLOADS ? hasDownloads(p) : p.category === c);
   const languages = new Set(projects.flatMap((p) => Object.keys(p.github?.languages ?? {})));
   const stars = projects.reduce((sum, p) => sum + (p.github?.stars ?? 0), 0);
   const featured = projects.filter((p) => p.featured);
@@ -31,7 +38,7 @@ export default function ProjectsPage({ projects }: { projects: ProjectSummary[] 
   const q = query.trim().toLowerCase();
   const shown = projects.filter(
     (p) =>
-      (category === "All" || p.category === category) &&
+      inCategory(p, category) &&
       (!q ||
         [p.title, p.summary ?? "", p.category ?? "", ...p.tags, ...(p.github?.topics ?? []), ...Object.keys(p.github?.languages ?? {})]
           .join(" ")
@@ -97,7 +104,7 @@ export default function ProjectsPage({ projects }: { projects: ProjectSummary[] 
                 <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter by category">
                   {categories.map((c) => {
                     const active = c === category;
-                    const count = c === "All" ? projects.length : projects.filter((p) => p.category === c).length;
+                    const count = projects.filter((p) => inCategory(p, c)).length;
                     return (
                       <button
                         key={c}
@@ -205,7 +212,18 @@ function ProjectCard({ project: p }: { project: ProjectSummary }) {
     >
       <div className="flex items-center justify-between gap-3 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-ink-3">
         <span className="text-brand-700">{p.category ?? "Project"}</span>
-        {p.github && <Github className="h-4 w-4 text-ink-4" aria-label="On GitHub" />}
+        <span className="flex items-center gap-2">
+          {hasDownloads(p) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-700/10 px-2 py-0.5 text-brand-700">
+              <Download className="h-3 w-3" /> App
+            </span>
+          )}
+          {p.private ? (
+            <Lock className="h-4 w-4 text-ink-4" aria-label="Private code" />
+          ) : (
+            p.github && <Github className="h-4 w-4 text-ink-4" aria-label="On GitHub" />
+          )}
+        </span>
       </div>
       <h2 className="mt-4 font-serif text-2xl leading-tight transition-colors group-hover:text-brand-700">
         {/* The title's link covers the whole card. */}

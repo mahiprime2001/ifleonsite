@@ -36,8 +36,13 @@ export interface ProjectSummary {
   demoUrl: string | null;
   repoUrl: string | null;
   featured: boolean;
+  /* A private repo: no code link (repoUrl is null), but its downloads still work. */
+  private?: boolean;
+  /* The newest GitHub release with files to download, if there is one. */
+  release?: ProjectRelease | null;
   github: {
-    fullName: string;
+    /* Null for a private repo. */
+    fullName: string | null;
     language: string | null;
     /* Bytes per language. */
     languages: Record<string, number>;
@@ -48,6 +53,14 @@ export interface ProjectSummary {
     pushedAt: string | null;
   } | null;
   updatedAt: string;
+}
+
+export interface ProjectRelease {
+  tag: string;
+  name: string | null;
+  publishedAt: string | null;
+  /* href: GitHub's file for public repos; the dashboard's download link for private ones. */
+  assets: { name: string; size: number; downloads: number; href: string }[];
 }
 
 export interface Project extends ProjectSummary {

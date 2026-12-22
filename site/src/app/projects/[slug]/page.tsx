@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ArrowLeft, ArrowUpRight, Github, Star } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download, Github, Lock, Star } from "lucide-react";
 import { PageCta } from "@/components/PageIntro";
 import { PostRenderer } from "@/components/post/PostRenderer";
 import { getProject } from "@/lib/content";
+import { fileSize, platformOf } from "@/lib/downloads";
 import { languageColor, languageShares } from "@/lib/languages";
 import { DEFAULT_IMAGE, jsonLd, ORGANIZATION, SITE_URL } from "@/lib/seo";
 
@@ -42,6 +43,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     g?.pushedAt && { label: "Last updated", value: longDate.format(new Date(g.pushedAt)) },
   ].filter((f): f is { label: string; value: string } => !!f);
   const tags = [...new Set([...(g?.topics ?? []), ...project.tags])].slice(0, 10);
+  const release = project.release?.assets.length ? project.release : null;
+  const only = release?.assets.length === 1 ? release.assets[0] : null;
 
   return (
     <>
@@ -54,6 +57,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           description: project.summary ?? undefined,
           url: `${SITE_URL}/projects/${project.slug}`,
           codeRepository: project.repoUrl ?? undefined,
+          ...(release ? { downloadUrl: release.assets.map((a) => a.href), softwareVersion: release.tag } : {}),
           programmingLanguage: g?.language ?? undefined,
           license: g?.license ?? undefined,
           keywords: tags.join(", ") || undefined,
@@ -74,8 +78,18 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           {project.summary && <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-2">{project.summary}</p>}
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
+            {release &&
+              (only ? (
+                <a href={only.href} className="btn-primary" rel="nofollow">
+                  <Download className="h-4 w-4" /> {platformOf(only.name) === "Download" ? "Download" : `Download for ${platformOf(only.name)}`}
+                </a>
+              ) : (
+                <a href="#download" className="btn-primary">
+                  <Download className="h-4 w-4" /> Download
+                </a>
+              ))}
             {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="btn-primary group">
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className={`${release ? "btn-secondary" : "btn-primary"} group`}>
                 <Github className="h-4 w-4" /> View the code
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
@@ -86,7 +100,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             )}
-            {g && g.stars > 0 && (
+            {project.private && (
+              <span className="inline-flex items-center gap-1.5 text-sm text-ink-3">
+                <Lock className="h-4 w-4" /> Source code is private
+              </span>
+            )}
+            {g && g.stars > 0 && !project.private && (
               <span className="inline-flex items-center gap-1.5 text-sm text-ink-3">
                 <Star className="h-4 w-4" /> {g.stars} on GitHub
               </span>
@@ -107,6 +126,39 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             </dl>
           )}
         </header>
+
+        {release && (
+          <section id="download" aria-labelledby="download-title" className="shell mt-12 scroll-mt-28">
+            <div className="surface p-6 md:p-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 id="download-title" className="font-serif text-3xl">
+                  Download
+                </h2>
+                <p className="font-mono text-xs text-ink-3">
+                  {release.name && release.name !== release.tag ? `${release.name} · ` : ""}
+                  {release.tag}
+                  {release.publishedAt && ` · ${longDate.format(new Date(release.publishedAt))}`}
+                </p>
+              </div>
+              <ul className="mt-6 divide-y divide-line border-y border-line">
+                {release.assets.map((a) => (
+                  <li key={a.href} className="flex flex-wrap items-center justify-between gap-4 py-4">
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink">{platformOf(a.name)}</p>
+                      <p className="mt-0.5 truncate font-mono text-xs text-ink-3">
+                        {a.name} · {fileSize(a.size)}
+                      </p>
+                    </div>
+                    <a href={a.href} className="btn-secondary" rel="nofollow">
+                      <Download className="h-4 w-4" /> Download
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm text-ink-3">The latest version. Trouble installing it? Write to us and we&apos;ll help.</p>
+            </div>
+          </section>
+        )}
 
         {project.imageUrl && (
           <div className="shell mt-12">

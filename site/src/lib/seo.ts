@@ -60,6 +60,11 @@ export const PAGES = {
     description:
       "Everything you need to know about working with IFLEON — engagement models, pricing, integrations, and how we get started.",
   },
+  "/chat": {
+    title: "Chat with Aria — IFLEON's AI Front Desk | IFLEON",
+    description:
+      "Talk to Aria, IFLEON's friendly AI receptionist, by text or voice in English, Telugu or Hindi: ask about services, pricing or your project.",
+  },
   "/blog": {
     title: "Tech Blog | IFLEON — AI, DevOps & Cloud Engineering",
     description:

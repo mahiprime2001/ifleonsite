@@ -1,7 +1,7 @@
 import { API_BASE } from "@/lib/content";
 
 /*
- * /api/chat — the chat bot (components/ChatWidget.tsx). Forwarded to the dashboard, which keeps the
+ * /api/chat — the chat bot (components/ChatWidget.tsx and the /chat page). Forwarded to the dashboard, which keeps the
  * chat, asks the AI and applies the limits (dashboard/src/app/api/public/chat). The visitor's IP is
  * passed along so the per-visitor limit applies.
  */
@@ -19,14 +19,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const body = await request.text();
-  if (body.length > 8_000) return Response.json({ ok: false, error: "That's too long." }, { status: 413 });
+  // Voice messages carry a short recording (≈ 20 s at most); everything else is a few lines of text.
+  const voice = body.startsWith('{"action":"voice"');
+  if (body.length > (voice ? 910_000 : 8_000)) return Response.json({ ok: false, error: "That's too long." }, { status: 413 });
   try {
     const res = await fetch(`${API_BASE}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-For": clientIp(request) },
       body,
       cache: "no-store",
-      signal: AbortSignal.timeout(60_000),
+      // Voice: hearing it, answering and speaking each take a few seconds.
+      signal: AbortSignal.timeout(voice || body.startsWith('{"action":"speak"') ? 90_000 : 60_000),
     });
     return new Response(await res.text(), { status: res.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   } catch (error) {

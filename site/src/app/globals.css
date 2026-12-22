@@ -223,6 +223,40 @@
   @keyframes mm-tap-l { from { transform: rotate(-62deg); } to { transform: rotate(-40deg); } }
   @keyframes mm-tap-r { from { transform: rotate(62deg); } to { transform: rotate(40deg); } }
 
+  /* listen: head tilted towards the sound, left hand cupped to her ear, mic light on, waves pulsing in */
+  .mm[data-mood="listen"] .mm-body { animation: none; transform: rotate(-8deg); }
+  .mm[data-mood="listen"] .mm-gaze { transform: translate(-2px, -0.5px); }
+  .mm[data-mood="listen"] .mm-arm-l { transform: rotate(-128deg); }
+  .mm[data-mood="listen"] .mm-mic { animation: mm-glow 1s ease-in-out infinite; }
+  .mm .mm-waves path { animation: mm-wave-in 1.2s ease-out infinite; }
+  .mm .mm-waves path:nth-child(2) { animation-delay: 0.3s; }
+  @keyframes mm-wave-in { 0% { opacity: 0; transform: translateX(-4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(3px); } }
+  @keyframes mm-glow { 0%, 100% { fill: #3E9B6E; } 50% { fill: #7EE2AE; } }
+
+  /* talk: mouth opening and closing, a small bounce, one hand gesturing */
+  .mm .mm-talk { transform-box: fill-box; transform-origin: center; animation: mm-talk 0.26s ease-in-out infinite alternate; }
+  .mm[data-mood="talk"] .mm-body { animation: mm-bounce 0.9s ease-in-out infinite; }
+  .mm[data-mood="talk"] .mm-arm-r { animation: mm-gesture 1.4s ease-in-out infinite; }
+  .mm[data-mood="talk"] .mm-mic { animation: mm-glow 0.8s ease-in-out infinite; }
+  @keyframes mm-talk { from { transform: scale(1, 0.35); } to { transform: scale(1, 1); } }
+  @keyframes mm-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px) scale(1.01, 0.99); } }
+  @keyframes mm-gesture { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-38deg); } 60% { transform: rotate(-22deg); } }
+
+  /* happy: hops with both arms up, hearts floating away */
+  .mm[data-mood="happy"] .mm-body { animation: mm-jump 0.7s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+  .mm[data-mood="happy"] .mm-arm-l { transform: rotate(118deg); }
+  .mm[data-mood="happy"] .mm-arm-r { transform: rotate(-118deg); }
+  .mm .mm-hearts path { transform-box: fill-box; transform-origin: center; animation: mm-float 1.4s ease-out infinite; }
+  .mm .mm-hearts path:nth-child(2) { animation-delay: 0.5s; }
+  @keyframes mm-jump { 0%, 100% { transform: translateY(0) scale(1.04, 0.96); } 45% { transform: translateY(-6px) scale(0.97, 1.03); } }
+  @keyframes mm-float { 0% { opacity: 0; transform: translateY(4px) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1.1); } }
+
+  /* sleep: slow, deep breaths and drifting z's */
+  .mm[data-mood="sleep"] .mm-body { animation: mm-breathe 5s ease-in-out infinite; }
+  .mm[data-mood="sleep"] .mm-face { transform: translateY(1.5px); }
+  .mm .mm-zzz text { animation: mm-float 2.4s ease-out infinite; transform-box: fill-box; }
+  .mm .mm-zzz text:nth-child(2) { animation-delay: 1.2s; }
+
   /* small copies (message avatars) stay still */
   .mm-still, .mm-still * { animation: none !important; }
 

@@ -183,11 +183,46 @@
   .animate-marquee { animation: marquee 36s linear infinite; }
   .no-select { user-select: none; -webkit-user-select: none; }
 
-  /* Aria, the chat receptionist (components/Aria.tsx): blinks, waves, bobs; her speech bubble pops in */
-  @keyframes aria-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-  .aria-blink { transform-box: fill-box; transform-origin: center; animation: aria-blink 4.5s infinite; }
-  @keyframes aria-wave { 0%, 60%, 100% { transform: rotate(0deg); } 70% { transform: rotate(-18deg); } 80% { transform: rotate(10deg); } 90% { transform: rotate(-12deg); } }
-  .aria-wave { transform-box: fill-box; transform-origin: 20% 90%; animation: aria-wave 3.2s ease-in-out infinite; }
+  /* The chat's marshmallow (components/Marshmallow.tsx). Moods come from data-mood on the <svg>. */
+  .mm .mm-gaze, .mm .mm-face, .mm .mm-arm-l, .mm .mm-arm-r { transform-box: view-box; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .mm .mm-arm-l { transform-origin: 21px 47px; }
+  .mm .mm-arm-r { transform-origin: 59px 47px; }
+  .mm .mm-body { transform-box: view-box; transform-origin: 40px 68px; animation: mm-breathe 3.4s ease-in-out infinite; }
+  .mm .mm-blink { transform-box: fill-box; transform-origin: center; animation: mm-blink 4.6s infinite; }
+  @keyframes mm-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
+  @keyframes mm-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+  /* wave: a little hop and the right arm waving above her head */
+  .mm[data-mood="wave"] .mm-body { animation: mm-hop 1.2s ease-in-out infinite; }
+  .mm[data-mood="wave"] .mm-arm-r { animation: mm-wave 0.9s ease-in-out infinite; }
+  @keyframes mm-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-3px) scale(0.98, 1.02); } 70% { transform: translateY(0) scale(1.03, 0.97); } }
+  @keyframes mm-wave { 0%, 100% { transform: rotate(-165deg); } 50% { transform: rotate(-120deg); } }
+
+  /* look: eyes and face down, towards the text box */
+  .mm[data-mood="look"] .mm-gaze { transform: translate(-2.5px, 4.5px); }
+  .mm[data-mood="look"] .mm-face { transform: translate(-1px, 2.5px); }
+  .mm[data-mood="look"] .mm-body { animation: none; transform: rotate(-6deg) translateY(1px); }
+
+  /* think: eyes up and to the side, hand on chin, thought bubbles */
+  .mm[data-mood="think"] .mm-gaze { transform: translate(2.5px, -2.5px); }
+  .mm[data-mood="think"] .mm-arm-r { transform: rotate(112deg); }
+  .mm[data-mood="think"] .mm-body { animation: none; transform: rotate(-4deg); }
+  .mm .mm-thought circle { transform-box: fill-box; transform-origin: center; animation: mm-thought 1.5s ease-in-out infinite; }
+  .mm .mm-thought circle:nth-child(2) { animation-delay: 0.2s; }
+  .mm .mm-thought circle:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes mm-thought { 0%, 100% { transform: scale(0.6); opacity: 0.3; } 50% { transform: scale(1); opacity: 1; } }
+
+  /* type: eyes on the keys, both arms tapping */
+  .mm[data-mood="type"] .mm-gaze { transform: translateY(2px); }
+  .mm[data-mood="type"] .mm-arm-l { animation: mm-tap-l 0.32s ease-in-out infinite alternate; }
+  .mm[data-mood="type"] .mm-arm-r { animation: mm-tap-r 0.32s ease-in-out infinite alternate-reverse; }
+  @keyframes mm-tap-l { from { transform: rotate(-62deg); } to { transform: rotate(-40deg); } }
+  @keyframes mm-tap-r { from { transform: rotate(62deg); } to { transform: rotate(40deg); } }
+
+  /* small copies (message avatars) stay still */
+  .mm-still, .mm-still * { animation: none !important; }
+
+  /* the launcher bobbing, the hello bubble popping in, the dots while she thinks */
   @keyframes aria-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   .aria-bob { animation: aria-bob 3.6s ease-in-out infinite; }
   @keyframes aria-pop { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }

@@ -2,16 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Send, X } from "lucide-react";
-import { Aria } from "./Aria";
+import { Marshmallow, type Mood } from "./Marshmallow";
 
 /*
  * The front-desk receptionist (dashboard: Messages, Website chat). Shows only when switched on there.
- * Aria (Aria.tsx) waits in the corner and, a moment after the page opens, says hello in a speech
- * bubble, so visitors know an AI assistant is there to chat; closing the bubble keeps it closed for
- * the rest of the visit.
- * Like a real receptionist it asks the visitor's name and an email or phone in the chat before helping;
- * the dashboard decides what to say. The browser keeps the chat's token so a visitor can come back to
- * the same chat later.
+ *
+ * The marshmallow (Marshmallow.tsx) waits in the corner and, a moment after the page opens, waves and
+ * says hello in a speech bubble (once per visit). In the chat she sits on the text box: she waves with
+ * the greeting, looks down at the box while the visitor types, thinks while the AI works, and types
+ * while her reply appears letter by letter.
+ *
+ * Like a real receptionist she asks the visitor's name and an email or phone before helping; the
+ * dashboard decides what to say. The browser keeps the chat's token so a visitor can come back to the
+ * same chat later.
  */
 
 type Line = { role: "visitor" | "bot"; content: string };
@@ -21,6 +24,11 @@ type Result<T> = Partial<T> & { ok: boolean; error?: string };
 const STORE = "ifleon-chat";
 const HELLO_SHOWN = "ifleon-aria-hello";
 const HELLO_AFTER_MS = 2500;
+const WAVE_MS = 3000;
+const LOOK_MS = 1200;
+/* Her reply appears letter by letter, never taking longer than this in total. */
+const TYPE_MAX_MS = 2200;
+const TYPE_STEP_MS = 16;
 
 async function call<T>(body: object): Promise<Result<T>> {
   try {
@@ -30,6 +38,8 @@ async function call<T>(body: object): Promise<Result<T>> {
     return { ok: false, error: "Something went wrong. Please check your connection and try again." } as Result<T>;
   }
 }
+
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function ChatWidget() {
   const [status, setStatus] = useState<Status | null>(null);
@@ -41,8 +51,13 @@ export function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hello, setHello] = useState(false);
+  const [waving, setWaving] = useState(false);
+  const [looking, setLooking] = useState(false);
+  /* The reply being typed out: the whole text and how much of it shows. */
+  const [typing, setTyping] = useState<{ text: string; shown: number } | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Is the chat on? And is there an earlier chat in this browser to continue?
   useEffect(() => {
@@ -70,7 +85,7 @@ export function ChatWidget() {
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines, busy, open]);
+  }, [lines, busy, open, typing?.shown]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -83,7 +98,33 @@ export function ChatWidget() {
     return () => clearTimeout(timer);
   }, [status?.enabled]);
 
+  // A wave lasts a few seconds.
+  useEffect(() => {
+    if (!waving) return;
+    const timer = setTimeout(() => setWaving(false), WAVE_MS);
+    return () => clearTimeout(timer);
+  }, [waving]);
+
+  // Type the reply out, then add it to the chat.
+  useEffect(() => {
+    if (!typing) return;
+    const step = Math.max(1, Math.ceil(typing.text.length / (TYPE_MAX_MS / TYPE_STEP_MS)));
+    const timer = setTimeout(() => {
+      const shown = typing.shown + step;
+      if (shown < typing.text.length) return setTyping({ ...typing, shown });
+      // all typed: it becomes an ordinary message
+      setLines((l) => [...l, { role: "bot", content: typing.text }]);
+      setTyping(null);
+    }, TYPE_STEP_MS);
+    return () => clearTimeout(timer);
+  }, [typing]);
+
+  useEffect(() => () => clearTimeout(lookTimer.current), []);
+
   if (!status?.enabled) return null;
+  const receptionist = status.name || "IFLEON";
+
+  const mood: Mood = typing ? "type" : busy ? "think" : looking ? "look" : waving ? "wave" : "idle";
 
   function dismissHello() {
     setHello(false);
@@ -92,9 +133,16 @@ export function ChatWidget() {
 
   function toggle() {
     dismissHello();
+    if (!open) setWaving(true); // she waves with the greeting
     setOpen((o) => !o);
   }
-  const receptionist = status.name || "IFLEON";
+
+  function onType(value: string) {
+    setText(value);
+    setLooking(true);
+    clearTimeout(lookTimer.current);
+    lookTimer.current = setTimeout(() => setLooking(false), LOOK_MS);
+  }
 
   /* The chat starts on the first message, so just opening the window doesn't create one. */
   async function ensureChat() {
@@ -106,15 +154,19 @@ export function ChatWidget() {
     }
     localStorage.setItem(STORE, result.token);
     setToken(result.token);
+    // The greeting was shown before the chat existed; keep it as the chat's first line.
+    setLines((l) => [{ role: "bot", content: status?.greeting ?? "" }, ...l]);
     return result.token;
   }
 
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
     const said = text.trim();
-    if (!said || busy) return;
+    if (!said || busy || typing) return;
     setError(null);
     setText("");
+    setLooking(false);
+    setWaving(false);
     setLines((l) => [...l, { role: "visitor", content: said }]);
     setBusy(true);
     const chat = await ensureChat();
@@ -126,7 +178,8 @@ export function ChatWidget() {
     setBusy(false);
     if (result.ok && result.reply) {
       if (result.name) setVisitor(result.name);
-      setLines((l) => [...l, { role: "bot", content: result.reply! }]);
+      if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
+      else setTyping({ text: result.reply, shown: 0 });
       return;
     }
     if (result.error?.includes("start again")) restart();
@@ -138,11 +191,13 @@ export function ChatWidget() {
     setToken(null);
     setVisitor("");
     setLines([]);
+    setTyping(null);
     setError(null);
   }
 
   // Before the chat starts, the greeting is shown from the settings; after, it's the chat's own first line.
   const shown: Line[] = token ? lines : [{ role: "bot", content: status.greeting ?? "" }, ...lines];
+  const bubble = "whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-sm text-ink";
 
   return (
     <div className="fixed bottom-4 right-4 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
@@ -150,12 +205,12 @@ export function ChatWidget() {
         <section
           role="dialog"
           aria-label={`Chat with ${receptionist} from IFLEON`}
-          className="surface flex h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden shadow-lift"
+          className="surface flex h-[min(36rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden shadow-lift"
         >
-          <header className="flex items-center justify-between gap-3 bg-brand-900 px-5 py-4 text-white">
+          <header className="flex items-center justify-between gap-3 bg-brand-900 px-5 py-3.5 text-white">
             <div className="flex items-center gap-3">
-              <span className="relative">
-                <Aria size={40} className="rounded-full ring-2 ring-white/30" />
+              <span className="relative flex size-10 items-center justify-center rounded-full bg-white/10">
+                <Marshmallow size={34} still />
                 <span aria-hidden className="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-brand-900" />
               </span>
               <div>
@@ -168,25 +223,36 @@ export function ChatWidget() {
             </button>
           </header>
 
-          <ol ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+          <ol ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 pb-[4.5rem] pt-4" aria-live="polite">
             {shown.map((l, i) =>
               l.role === "visitor" ? (
                 <li key={i} className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-brand-700 px-4 py-2.5 text-sm text-white">
                   {l.content}
                 </li>
               ) : (
-                <li key={i} className="flex max-w-[90%] items-end gap-2">
-                  {/* Her face beside the last of her messages in a row, like a messenger. */}
-                  <span className="w-7 shrink-0">{shown[i + 1]?.role !== "bot" && <Aria size={28} />}</span>
-                  <span className="whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-sm text-ink">{l.content}</span>
+                <li key={i} className="flex max-w-[88%] items-end gap-2">
+                  {/* her face beside the last of her messages in a row, like a messenger */}
+                  <span className="w-7 shrink-0">{shown[i + 1]?.role !== "bot" && !typing && <Marshmallow size={28} still />}</span>
+                  <span className={bubble}>{l.content}</span>
                 </li>
               ),
             )}
+            {typing && (
+              <li className="flex max-w-[88%] items-end gap-2" aria-hidden>
+                <span className="w-7 shrink-0">
+                  <Marshmallow size={28} still />
+                </span>
+                <span className={bubble}>
+                  {typing.text.slice(0, typing.shown)}
+                  <span className="ml-0.5 inline-block h-3.5 w-px animate-pulse bg-ink-3 align-middle" />
+                </span>
+              </li>
+            )}
             {busy && (
               <li className="flex items-end gap-2">
-                <Aria size={28} />
+                <span className="w-7 shrink-0" />
                 <span className="rounded-2xl rounded-bl-sm bg-paper px-4 py-3 text-ink-3">
-                  <span className="sr-only">{receptionist} is typing</span>
+                  <span className="sr-only">{receptionist} is thinking</span>
                   <span aria-hidden className="flex gap-1">
                     <span className="aria-dot size-1.5 rounded-full bg-current" />
                     <span className="aria-dot size-1.5 rounded-full bg-current [animation-delay:0.15s]" />
@@ -203,7 +269,11 @@ export function ChatWidget() {
             </p>
           )}
 
-          <form onSubmit={send} className="flex items-end gap-2 border-t border-line p-3">
+          <form onSubmit={send} className="relative flex items-end gap-2 border-t border-line p-3">
+            {/* she sits on the text box: waves, watches you type, thinks, types her answer */}
+            <span className="pointer-events-none absolute -top-[4.15rem] right-3">
+              <Marshmallow size={72} mood={mood} />
+            </span>
             <label className="sr-only" htmlFor="chat-text">
               Your message
             </label>
@@ -211,7 +281,7 @@ export function ChatWidget() {
               id="chat-text"
               ref={inputRef}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => onType(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -223,7 +293,12 @@ export function ChatWidget() {
               placeholder="Type a message…"
               className="input max-h-28 min-h-11 flex-1 resize-none !py-2.5 text-sm"
             />
-            <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="btn-primary !size-11 shrink-0 !p-0 disabled:opacity-50">
+            <button
+              type="submit"
+              disabled={busy || Boolean(typing) || !text.trim()}
+              aria-label="Send"
+              className="btn-primary !size-11 shrink-0 !p-0 disabled:opacity-50"
+            >
               <Send className="size-4" aria-hidden />
             </button>
           </form>
@@ -256,7 +331,7 @@ export function ChatWidget() {
           <button type="button" onClick={dismissHello} aria-label="Hide this message" className="absolute right-2 top-2 rounded-full p-1 text-ink-3 hover:bg-paper hover:text-ink">
             <X className="size-3.5" aria-hidden />
           </button>
-          {/* the tail of the speech bubble, pointing at Aria */}
+          {/* the tail of the speech bubble, pointing at her */}
           <span aria-hidden className="absolute -bottom-1.5 right-6 size-3 rotate-45 border-b border-r border-line bg-white" />
         </div>
       )}
@@ -266,15 +341,17 @@ export function ChatWidget() {
         onClick={toggle}
         aria-expanded={open}
         aria-label={open ? "Close chat" : `Chat with ${receptionist}, the AI assistant`}
-        className={`group relative flex size-16 items-center justify-center rounded-full shadow-lift transition active:translate-y-px ${
-          open ? "bg-brand-700 text-white hover:bg-brand-800" : "aria-bob bg-white ring-4 ring-white hover:ring-brand-100 hover:[animation-play-state:paused] focus-visible:[animation-play-state:paused]"
+        className={`relative flex size-16 items-center justify-center rounded-full shadow-lift transition active:translate-y-px ${
+          open
+            ? "bg-brand-700 text-white hover:bg-brand-800"
+            : "aria-bob bg-brand-100 ring-4 ring-white hover:ring-brand-200 hover:[animation-play-state:paused] focus-visible:[animation-play-state:paused]"
         }`}
       >
         {open ? (
           <X className="size-6" aria-hidden />
         ) : (
           <>
-            <Aria size={64} wave={hello} className="rounded-full" />
+            <Marshmallow size={54} mood={hello ? "wave" : "idle"} />
             <span aria-hidden className="absolute bottom-0.5 right-0.5 size-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
           </>
         )}

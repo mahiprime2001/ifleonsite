@@ -3,45 +3,15 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { PageCta, PageIntro } from "../components/PageIntro";
+import { DEFAULT_PLANS, DEFAULT_STEPS, type Plan, type Step } from "../data/pages";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const plans = [
-  {
-    title: "Project-based",
-    subtitle: "Fixed scope and timeline",
-    description: "Best for clearly defined work like automation setups, cloud migrations or AI integrations.",
-    points: ["Clear scope and deliverables", "Defined timeline", "One-time cost", "Documentation included"],
-  },
-  {
-    title: "Hourly consulting",
-    subtitle: "Flexible and advisory",
-    description: "Ideal for audits, architecture guidance, DevOps reviews or short-term expert help.",
-    points: ["Pay only for time used", "Flexible engagement", "Expert-level guidance", "Fast turnaround"],
-  },
-  {
-    title: "Monthly retainer",
-    subtitle: "Ongoing support and improvements",
-    description: "For startups and teams that need continuous DevOps, cloud or AI support.",
-    points: ["Priority support", "Continuous optimisation", "Predictable monthly cost", "Long-term partnership"],
-    featured: true,
-  },
-  {
-    title: "Support & maintenance",
-    subtitle: "Stability and peace of mind",
-    description: "For existing systems that need monitoring, security updates and operational support.",
-    points: ["Monitoring and maintenance", "Security updates", "Incident support", "Performance optimisation"],
-  },
-];
-
-const HOW = [
-  { title: "Free consultation", text: "We understand the goal, the constraints and what already exists." },
-  { title: "Written estimate", text: "Scope, timeline and cost in writing, before any work starts." },
-  { title: "Pick the model", text: "Project, hourly, retainer or support, whichever fits the work." },
-];
-
-/* Engagement models as ruled columns (one highlighted), then how a price is reached. */
-export default function PricingPage() {
+/*
+ * Engagement models as ruled columns (one highlighted), then how a price is reached.
+ * plans and steps come from the dashboard (Website → Pages); the built-in text otherwise.
+ */
+export default function PricingPage({ plans = DEFAULT_PLANS, steps = DEFAULT_STEPS }: { plans?: Plan[]; steps?: Step[] }) {
   return (
     <>
       <PageIntro
@@ -99,7 +69,7 @@ export default function PricingPage() {
         <div className="shell">
           <p className="eyebrow">How pricing works</p>
           <ol className="mt-10 grid gap-10 md:grid-cols-3">
-            {HOW.map((step, i) => (
+            {steps.map((step, i) => (
               <motion.li
                 key={step.title}
                 initial={{ opacity: 0, y: 20 }}

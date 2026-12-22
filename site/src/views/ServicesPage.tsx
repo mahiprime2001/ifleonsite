@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { ContactFormDialog } from "../components/ContactFormDialog";
@@ -12,6 +12,7 @@ import {
   specialtyServices,
   type Service,
 } from "../data/services";
+import { applyServiceText, type ServiceText } from "../data/pages";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,7 +28,9 @@ type GroupKey = (typeof GROUPS)[number]["key"];
  * Services, one group at a time (fewer choices on screen), each service a row that opens on demand.
  * /services#<service-id> opens that service directly.
  */
-export default function ServicesPage() {
+export default function ServicesPage({ texts }: { texts?: ServiceText[] | null }) {
+  // The wording edited on the dashboard (Website → Pages) over the built-in services.
+  const groups = useMemo(() => GROUPS.map((g) => ({ ...g, items: applyServiceText(g.items, texts) })), [texts]);
   const [group, setGroup] = useState<GroupKey>("business");
   const [open, setOpen] = useState<string | null>(businessServices[0]?.id ?? null);
   const [dialog, setDialog] = useState<{ open: boolean; prefill: { service?: string; message?: string } }>({
@@ -46,7 +49,7 @@ export default function ServicesPage() {
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
   }, []);
 
-  const current = GROUPS.find((g) => g.key === group)!;
+  const current = groups.find((g) => g.key === group)!;
 
   const discuss = (s: Service) =>
     setDialog({ open: true, prefill: { service: s.title, message: buildPrefillMessage(s.title, s.features) } });
@@ -80,7 +83,7 @@ export default function ServicesPage() {
             aria-label="Service groups"
             className="mx-auto flex w-full max-w-max gap-1 overflow-x-auto rounded-full border border-line-strong/70 bg-paper/95 p-1 shadow-lift backdrop-blur-xl"
           >
-            {GROUPS.map((g) => {
+            {groups.map((g) => {
               const active = g.key === group;
               return (
                 <button

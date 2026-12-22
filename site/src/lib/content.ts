@@ -1,4 +1,5 @@
 import type { Post, PostSummary, Project, ProjectSummary, Testimonial } from "./api";
+import type { SitePages } from "../data/pages";
 
 /*
  * Server-side reads from the dashboard's public API. Responses are cached for a minute (ISR), so a
@@ -75,5 +76,18 @@ export async function getTestimonials() {
   } catch (error) {
     console.error("[content] testimonials unavailable:", error);
     return [];
+  }
+}
+
+/*
+ * The Services, Pricing and FAQ wording edited on the dashboard (Website → Pages). null when nothing
+ * is saved there or the dashboard can't be reached: the pages then use their built-in text.
+ */
+export async function getSitePages(): Promise<Partial<SitePages> | null> {
+  try {
+    return (await get<{ pages: Partial<SitePages> | null }>("/pages", ["pages"]))?.pages ?? null;
+  } catch (error) {
+    if (!isBuild) console.error("[content] page text unavailable:", error);
+    return null;
   }
 }

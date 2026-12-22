@@ -5,38 +5,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { PageIntro } from "../components/PageIntro";
 import { Link } from "@/lib/router";
+import { DEFAULT_FAQS, type Faq } from "../data/pages";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const faqs = [
-  {
-    question: "What type of clients do you work with?",
-    answer: "Startups, small and mid-sized businesses, and individuals who value quality, security and technology that scales.",
-  },
-  {
-    question: "Do you offer one-time projects or long-term support?",
-    answer: "Both. We handle one-time implementations as well as long-term consulting, maintenance and optimisation.",
-  },
-  {
-    question: "How do you price your services?",
-    answer: "Pricing depends on scope, complexity and timeline. After the initial consultation you get a clear, written estimate.",
-  },
-  {
-    question: "Do you work with remote clients?",
-    answer: "Yes. We work with clients across India and collaborate remotely with structured communication and regular updates.",
-  },
-  {
-    question: "Can you integrate with existing systems?",
-    answer: "Yes. We regularly work with existing infrastructure, legacy systems and third-party tools to extend and scale what is already there.",
-  },
-  {
-    question: "How do we get started?",
-    answer: "Send us a message through the contact form. We set up a free consultation to understand your needs and recommend next steps.",
-  },
-];
-
 /* Questions on the right, open one at a time; a pinned heading and contact link on the left. */
-export default function FAQPage() {
+/* faqs come from the dashboard (Website → Pages); the built-in ones otherwise. */
+export default function FAQPage({ faqs = DEFAULT_FAQS }: { faqs?: Faq[] }) {
   const [open, setOpen] = useState(0);
 
   return (

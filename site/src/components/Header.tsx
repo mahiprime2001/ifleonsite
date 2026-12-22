@@ -23,7 +23,8 @@ const EASE = [0.32, 0.72, 0, 1] as const;
  * hides while scrolling down and returns on the way up. The active link's underline slides
  * between items (shared layoutId).
  */
-export const Header = () => {
+/* logoUrl: the logo chosen on the dashboard (Settings → Logo); null = the built-in mark. */
+export const Header = ({ logoUrl = null }: { logoUrl?: string | null }) => {
   const { pathname } = useLocation();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
@@ -69,7 +70,7 @@ export const Header = () => {
             }`}
           >
             <Link to="/" aria-label="IFLEON home" className="rounded-lg">
-              <Logo size={30} />
+              <Logo size={30} src={logoUrl} />
             </Link>
 
             <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">

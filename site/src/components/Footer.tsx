@@ -24,7 +24,8 @@ const COMPANY = [
  * The site's closing band in deep brand green: a last call to action, a few focused link
  * columns, and the oversized wordmark that rises into place as the page ends.
  */
-export const Footer = () => {
+/* logoUrl: the logo chosen on the dashboard (Settings → Logo); null = the built-in mark. */
+export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
   const wordRef = useRef<HTMLElement | null>(null);
   // Rises from below while the footer scrolls in, settling with its base just past the bottom edge.
   const { scrollYProgress } = useScroll({ target: wordRef, offset: ["start end", "end end"] });
@@ -69,7 +70,7 @@ export const Footer = () => {
         <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
-              <LogoMark size={36} />
+              <LogoMark size={36} src={logoUrl} />
               <span className="font-serif text-2xl font-semibold tracking-[-0.03em] text-paper">ifleon</span>
             </div>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-brand-200/80">

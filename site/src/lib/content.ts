@@ -41,6 +41,16 @@ async function orEmptyDuringBuild<T>(load: () => Promise<T>, empty: T): Promise<
   }
 }
 
+/* The logo set on the dashboard (Settings → Logo), as a full URL; null = the built-in mark. Never fails the page. */
+export async function getLogoUrl(): Promise<string | null> {
+  try {
+    const brand = await get<{ logoUrl: string | null }>("/brand", ["brand"]);
+    return typeof brand?.logoUrl === "string" && /^https?:\/\//.test(brand.logoUrl) ? brand.logoUrl : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getPosts() {
   return orEmptyDuringBuild(async () => (await get<{ posts: PostSummary[] }>("/posts", ["posts"]))?.posts ?? [], []);
 }

@@ -5,10 +5,11 @@ import { Toaster } from "sonner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Interactions } from "@/components/Interactions";
+import { getLogoUrl } from "@/lib/content";
 import { PAGES, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: PAGES["/"].title, template: "%s" },
   description: PAGES["/"].description,
@@ -30,6 +31,13 @@ export const metadata: Metadata = {
   referrer: "strict-origin-when-cross-origin",
 };
 
+/* The browser-tab icon follows the logo chosen on the dashboard; public/logo.svg is the built-in one. */
+export async function generateMetadata(): Promise<Metadata> {
+  const logo = await getLogoUrl();
+  // Phones want a PNG for the home-screen icon, so the built-in one uses public/logo.png there.
+  return { ...baseMetadata, icons: { icon: logo ?? "/logo.svg", apple: logo ?? "/logo.png" } };
+}
+
 export const viewport: Viewport = { themeColor: "#FAF8F4" };
 
 const GTM_ID = "GTM-MM5GJ8VG";
@@ -39,7 +47,8 @@ const serif = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], vari
 const sans = Figtree({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const logoUrl = await getLogoUrl();
   return (
     // suppressHydrationWarning: browser extensions (Grammarly etc.) add attributes to <html>/<body>
     // before React loads. This only ignores those two elements' own attributes, not their children.
@@ -63,9 +72,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <Toaster position="top-center" richColors />
         <Interactions />
-        <Header />
+        <Header logoUrl={logoUrl} />
         <main id="main">{children}</main>
-        <Footer />
+        <Footer logoUrl={logoUrl} />
         <Script src="https://plausible.io/js/script.js" data-domain="ifleon.com" strategy="afterInteractive" />
         <Script id="gtm" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}

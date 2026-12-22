@@ -7,7 +7,7 @@ import { EASE } from "./SectionHeading";
 /* Counts from 0 to `to` once the number scrolls into view. */
 function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, margin: "-20px" });
   const [value, setValue] = useState(0);
 
   useEffect(() => {
@@ -49,8 +49,8 @@ export function Numbers({ articles }: { articles: number }) {
             key={figure.label}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.7, delay: i * 0.08, ease: EASE }}
+            viewport={{ once: true, margin: "-20px" }}
+            transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
             className={cellClass(i)}
           >
             <p className="font-serif text-6xl leading-none tracking-tightest text-ink md:text-7xl">

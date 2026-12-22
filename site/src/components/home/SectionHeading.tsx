@@ -23,8 +23,8 @@ export function SectionHeading({
     <motion.div
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, ease: EASE }}
+      viewport={{ once: true, margin: "-20px" }}
+      transition={{ duration: 0.5, ease: EASE }}
       className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""} ${className}`}
     >
       <p className="eyebrow">{eyebrow}</p>

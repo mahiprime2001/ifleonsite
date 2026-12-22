@@ -49,8 +49,8 @@ export default function TeamPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.9, ease: EASE }}
+            viewport={{ once: true, margin: "-20px" }}
+            transition={{ duration: 0.5, ease: EASE }}
             className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] bg-brand-900 shadow-lift"
           >
             <div aria-hidden className="absolute inset-0 iso-grid-bg opacity-20 invert" />
@@ -64,8 +64,8 @@ export default function TeamPage() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.8, ease: EASE }}
+            viewport={{ once: true, margin: "-20px" }}
+            transition={{ duration: 0.5, ease: EASE }}
           >
             <p className="font-mono text-[0.66rem] uppercase tracking-[0.16em] text-brand-700">{founder.role}</p>
             <h2 className="mt-3 font-serif text-4xl font-normal md:text-6xl">{founder.name}</h2>
@@ -104,8 +104,8 @@ export default function TeamPage() {
                 key={v.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.7, delay: i * 0.1, ease: EASE }}
+                viewport={{ once: true, margin: "-20px" }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: EASE }}
                 className="border-t border-ink pt-6"
               >
                 <span className="font-mono text-xs text-ink-4">{String(i + 1).padStart(2, "0")}</span>

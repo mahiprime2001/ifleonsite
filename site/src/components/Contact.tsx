@@ -84,8 +84,8 @@ export const Contact = () => {
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease: EASE }}
+          viewport={{ once: true, margin: "-20px" }}
+          transition={{ duration: 0.5, ease: EASE }}
         >
           <p className="eyebrow">Get in touch</p>
           <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.04] tracking-tightest md:text-6xl">
@@ -124,8 +124,8 @@ export const Contact = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
+          viewport={{ once: true, margin: "-20px" }}
+          transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
           className="surface relative overflow-hidden rounded-[1.75rem] p-7 shadow-lift md:p-10"
         >
           <AnimatePresence mode="wait">

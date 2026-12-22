@@ -21,8 +21,8 @@ export function Practice() {
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.8, ease: EASE }}
+            viewport={{ once: true, margin: "-20px" }}
+            transition={{ duration: 0.5, ease: EASE }}
           >
             <p className="eyebrow">What we do</p>
             <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.04] tracking-tightest md:text-6xl">
@@ -48,7 +48,7 @@ export function Practice() {
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.7, delay: i * 0.05, ease: EASE }}
+                transition={{ duration: 0.5, delay: i * 0.05, ease: EASE }}
                 className="border-b border-line"
                 onMouseEnter={() => setOpen(service.id)}
               >

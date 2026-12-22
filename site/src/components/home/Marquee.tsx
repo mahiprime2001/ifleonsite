@@ -1,7 +1,5 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
-
 const PRACTICES = [
   "AI & machine learning",
   "DevOps & CI/CD",
@@ -18,20 +16,15 @@ const STACK = [
 ];
 
 /*
- * Two rows drifting in opposite directions. Scrolling fast leans them (skew follows scroll velocity),
- * so the strip reacts to the reader.
+ * Two rows drifting in opposite directions (pure CSS, so scrolling stays smooth).
  */
 export function Marquee() {
-  const { scrollY } = useScroll();
-  const velocity = useSpring(useVelocity(scrollY), { damping: 40, stiffness: 300 });
-  const skew = useTransform(velocity, [-2000, 0, 2000], [6, 0, -6]);
-
   return (
     <section aria-label="What we work with" className="relative overflow-hidden border-y border-line bg-paper-2/60 py-8">
-      <motion.div style={{ skewX: skew }} className="space-y-5">
+      <div className="space-y-5">
         <Row items={PRACTICES} className="font-serif text-3xl italic text-ink md:text-5xl" separator="✦" />
         <Row items={STACK} reverse className="font-mono text-xs uppercase tracking-[0.2em] text-ink-3 md:text-sm" separator="/" />
-      </motion.div>
+      </div>
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-paper to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-paper to-transparent" />
     </section>

@@ -82,8 +82,8 @@ export function PageCta({
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.8, ease: EASE }}
+          viewport={{ once: true, margin: "-20px" }}
+          transition={{ duration: 0.5, ease: EASE }}
           className="relative overflow-hidden rounded-[2rem] bg-brand-900 px-8 py-14 text-paper md:px-16 md:py-20"
         >
           <div aria-hidden className="absolute inset-0 iso-grid-bg opacity-[0.08] invert" />

@@ -10,8 +10,10 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useInView,
   type MotionValue,
 } from "framer-motion";
+import { useCalmMotion } from "@/lib/useCalmMotion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -58,12 +60,18 @@ export function HeroStack({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reduce = useReducedMotion();
+  // Looping details only run while the stack is on screen (they rewrote styles every frame, even scrolled away).
+  const inView = useInView(ref, { margin: "120px" });
+  const still = !!reduce || !inView;
 
   // Distance between plates: assembles from 0, then opens up while the hero scrolls away.
   const base = useMotionValue(reduce ? 78 : 0);
   const extra = useSpring(useMotionValue(0), { stiffness: 140, damping: 22 });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 30%", "end start"] });
-  const gap = useTransform([base, scrollYProgress, extra], ([b, p, e]: number[]) => b + Math.max(0, p) * 60 + e);
+  const calm = useCalmMotion();
+  const scrollSpread = useMotionValue(60);
+  useEffect(() => scrollSpread.set(calm ? 0 : 60), [calm, scrollSpread]);
+  const gap = useTransform([base, scrollYProgress, extra, scrollSpread], ([b, p, e, w]: number[]) => b + Math.max(0, p) * w + e);
 
   // Pointer tilt (fine pointers only).
   const tiltX = useSpring(useMotionValue(0), { stiffness: 120, damping: 18 });
@@ -83,7 +91,7 @@ export function HeroStack({
 
   useEffect(() => {
     if (reduce) return;
-    const controls = animate(base, 78, { duration: 1.6, delay: 0.35, ease: EASE });
+    const controls = animate(base, 78, { duration: 0.9, delay: 0.1, ease: EASE });
     return () => controls.stop();
   }, [base, reduce]);
 
@@ -118,11 +126,11 @@ export function HeroStack({
     >
       {/* Floating tech badges, drifting with the pointer at different depths */}
       {BADGES.map((b, i) => (
-        <Badge key={b.label} badge={b} index={i} on={active === b.layer} tiltX={tiltX} tiltY={tiltY} reduce={!!reduce} />
+        <Badge key={b.label} badge={b} index={i} on={active === b.layer} tiltX={tiltX} tiltY={tiltY} reduce={still || calm} />
       ))}
 
       {/* Data rising through the stack (bottom plate to top) */}
-      {!reduce && (
+      {!still && (
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-[30%] h-[52%] w-24 -translate-x-1/2">
           {Array.from({ length: 7 }, (_, i) => (
             <motion.span
@@ -156,7 +164,7 @@ export function HeroStack({
               index={LAYERS.indexOf(layer)}
               gap={gap}
               hovered={hovered}
-              reduce={!!reduce}
+              reduce={still}
               onHover={onHover}
               active={active === LAYERS.indexOf(layer)}
             />
@@ -217,7 +225,7 @@ function Badge({
       style={{ left: `${badge.x}%`, top: `${badge.y}%`, x, y }}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, delay: 1.4 + index * 0.08, ease: EASE }}
+      transition={{ duration: 0.6, delay: 0.5 + index * 0.05, ease: EASE }}
     >
       <motion.span
         className={`block whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[0.66rem] tracking-[0.04em] shadow-soft transition-colors duration-300 ${
@@ -324,7 +332,7 @@ function Art({ kind, reduce }: { kind: (typeof LAYERS)[number]["art"]; reduce: b
             animate={reduce ? { scaleY: 1 } : { scaleY: [1, 0.72 + ((i * 13) % 20) / 100, 1] }}
             transition={
               reduce
-                ? { duration: 0.9, delay: 1.2 + i * 0.07, ease: EASE }
+                ? { duration: 0.6, delay: 0.5 + i * 0.05, ease: EASE }
                 : { duration: 2.6, delay: 1.2 + i * 0.15, repeat: Infinity, ease: "easeInOut" }
             }
           />

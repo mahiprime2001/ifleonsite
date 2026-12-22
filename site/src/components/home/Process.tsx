@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Check } from "lucide-react";
 import { useDownwardTrack } from "@/lib/useDownwardTrack";
 import { EASE } from "./SectionHeading";
@@ -188,10 +188,13 @@ const tone = (dark: boolean): Tone =>
 type SketchProps = { t: Tone; reduce: boolean; dark: boolean };
 
 function Sketch({ index, dark }: { index: number; dark: boolean }) {
-  const reduce = !!useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  // Loops run only while the sketch is on screen.
+  const inView = useInView(ref, { margin: "80px" });
+  const reduce = !!useReducedMotion() || !inView;
   const props: SketchProps = { t: tone(dark), reduce, dark };
   return (
-    <div aria-hidden className={`relative h-full overflow-hidden rounded-2xl border p-5 transition-colors duration-700 ${props.t.panel}`}>
+    <div ref={ref} aria-hidden className={`relative h-full overflow-hidden rounded-2xl border p-5 transition-colors duration-700 ${props.t.panel}`}>
       {index === 0 && <Discovery {...props} />}
       {index === 1 && <Plan {...props} />}
       {index === 2 && <Build {...props} />}
@@ -310,7 +313,7 @@ function Build({ t, reduce, dark }: SketchProps) {
             </motion.div>
           ))}
           {!reduce && (
-            <motion.span className={`block h-3 w-1.5 ${t.accent}`} animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} />
+            <motion.span className={`block h-3 w-1.5 ${t.accent}`} animate={reduce ? undefined : { opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} />
           )}
         </div>
       </div>

@@ -62,8 +62,8 @@ export default function PricingPage() {
                 key={plan.title}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.7, delay: i * 0.08, ease: EASE }}
+                viewport={{ once: true, margin: "-20px" }}
+                transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
                 className={`relative flex flex-col p-8 ${i > 0 ? "border-t border-line md:border-t-0" : ""} ${
                   i % 2 === 1 ? "md:border-l md:border-line" : ""
                 } ${i >= 2 ? "md:border-t md:border-line xl:border-t-0" : ""} ${i > 0 ? "xl:border-l xl:border-line" : ""} ${
@@ -104,8 +104,8 @@ export default function PricingPage() {
                 key={step.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.7, delay: i * 0.1, ease: EASE }}
+                viewport={{ once: true, margin: "-20px" }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: EASE }}
                 className="border-t border-ink pt-6"
               >
                 <span className="font-serif text-5xl text-brand-200">{i + 1}</span>

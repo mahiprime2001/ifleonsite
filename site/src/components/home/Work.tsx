@@ -66,8 +66,8 @@ export function Work() {
               key={project.title}
               initial={{ clipPath: "inset(0 0 100% 0)", opacity: 0 }}
               whileInView={{ clipPath: "inset(0 0 0% 0)", opacity: 1 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.9, delay: i * 0.06, ease: EASE }}
+              viewport={{ once: true, margin: "-20px" }}
+              transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
               className="group relative border-b border-line transition-opacity duration-300 group-hover/list:opacity-50 hover:!opacity-100"
             >
               <div className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-500 ease-out group-hover:scale-y-100" />

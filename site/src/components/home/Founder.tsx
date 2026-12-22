@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { EASE } from "./SectionHeading";
+import { useCalmMotion } from "@/lib/useCalmMotion";
 
 /* About + founder: a deep-green plate with the brand rings turning on scroll, beside the story. */
 export function Founder() {
@@ -10,14 +11,15 @@ export function Founder() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const plateY = useTransform(scrollYProgress, [0, 1], [60, -60]);
   const ringRotate = useTransform(scrollYProgress, [0, 1], [-20, 40]);
+  const calm = useCalmMotion();
 
   return (
     <section id="about" ref={ref} className="py-24 md:py-36">
       <div className="shell grid items-center gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-        <motion.div style={{ y: plateY }} className="relative mx-auto aspect-[4/5] w-full max-w-md">
+        <motion.div style={calm ? undefined : { y: plateY }} className="relative mx-auto aspect-[4/5] w-full max-w-md">
           <div className="absolute inset-0 rounded-[2rem] bg-brand-900 shadow-lift" />
           <div aria-hidden className="absolute inset-0 rounded-[2rem] iso-grid-bg opacity-20 invert" />
-          <motion.svg style={{ rotate: ringRotate }} viewBox="0 0 200 200" className="absolute inset-[12%]" aria-hidden>
+          <motion.svg style={{ rotate: calm ? 10 : ringRotate }} viewBox="0 0 200 200" className="absolute inset-[12%]" aria-hidden>
             <circle cx="82" cy="100" r="52" fill="none" stroke="#FAF8F4" strokeOpacity="0.85" strokeWidth="2" />
             <circle cx="118" cy="100" r="52" fill="none" stroke="#84B699" strokeWidth="2" />
           </motion.svg>
@@ -32,8 +34,8 @@ export function Founder() {
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease: EASE }}
+          viewport={{ once: true, margin: "-20px" }}
+          transition={{ duration: 0.5, ease: EASE }}
         >
           <p className="eyebrow">About IFLEON</p>
           <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.04] tracking-tightest md:text-6xl">

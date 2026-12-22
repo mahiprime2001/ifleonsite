@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ArrowUp, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "@/lib/router";
+import { useCalmMotion } from "@/lib/useCalmMotion";
 import { businessServices } from "../data/services";
 import { CopyButton } from "./CopyButton";
 import { LogoMark } from "./Logo";
@@ -30,6 +31,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
   // Rises from below while the footer scrolls in, settling with its base just past the bottom edge.
   const { scrollYProgress } = useScroll({ target: wordRef, offset: ["start end", "end end"] });
   const wordY = useTransform(scrollYProgress, [0, 1], ["60%", "16%"]);
+  const calm = useCalmMotion();
 
   return (
     <footer ref={wordRef} className="relative overflow-hidden bg-brand-950 text-brand-100">
@@ -38,7 +40,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
       {/* Oversized wordmark behind the links, rising as the page ends */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden">
         <motion.p
-          style={{ y: wordY }}
+          style={{ y: calm ? "16%" : wordY }}
           className="no-select text-center font-serif text-[27vw] font-semibold leading-[0.8] tracking-[-0.06em] text-white/[0.04]"
         >
           ifleon
@@ -51,8 +53,8 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
           className="flex flex-col gap-8 border-b border-white/10 pb-16 md:flex-row md:items-end md:justify-between"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease: EASE }}
+          viewport={{ once: true, margin: "-20px" }}
+          transition={{ duration: 0.5, ease: EASE }}
         >
           <h2 className="max-w-2xl font-serif text-4xl font-normal leading-[1.05] text-paper md:text-6xl">
             Have a system that should run <em className="text-brand-300">better</em>? Let&apos;s talk.

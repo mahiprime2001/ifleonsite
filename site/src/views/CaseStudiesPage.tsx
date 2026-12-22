@@ -64,8 +64,8 @@ export default function CaseStudiesPage() {
               key={study.title}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.8, ease: EASE }}
+              viewport={{ once: true, margin: "-20px" }}
+              transition={{ duration: 0.5, ease: EASE }}
             >
               <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:gap-8">
                 <span className="font-mono text-xs text-ink-4">{String(i + 1).padStart(2, "0")}</span>
@@ -81,8 +81,8 @@ export default function CaseStudiesPage() {
                   className="absolute left-0 right-0 top-0 h-px origin-left bg-brand-600"
                   initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
+                  viewport={{ once: true, margin: "-20px" }}
+                  transition={{ duration: 0.6, delay: 0.2, ease: EASE }}
                 />
                 <div className="grid border-t border-line md:grid-cols-3">
                   {STAGES.map((stage, s) => (
@@ -90,7 +90,7 @@ export default function CaseStudiesPage() {
                       key={stage.key}
                       initial={{ opacity: 0, y: 14 }}
                       whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-80px" }}
+                      viewport={{ once: true, margin: "-20px" }}
                       transition={{ duration: 0.6, delay: 0.3 + s * 0.15, ease: EASE }}
                       className={`py-6 md:py-8 ${s > 0 ? "border-t border-line md:border-l md:border-t-0 md:pl-8" : ""} md:pr-8`}
                     >

@@ -35,7 +35,7 @@ export function FeaturedProjects({ projects }: { projects: ProjectSummary[] }) {
               key={p.slug}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: true, margin: "-20px" }}
               transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
             >
               <article

@@ -150,7 +150,7 @@ export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSum
                   key={r.id}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
+                  viewport={{ once: true, margin: "-20px" }}
                   transition={{ duration: 0.6, delay: i * 0.08, ease: EASE }}
                 >
                   <Link

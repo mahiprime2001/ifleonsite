@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Brain, Cloud, GitBranch, Shield } from "lucid
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "@/lib/router";
 import { HeroStack } from "./HeroStack";
+import { useCalmMotion } from "@/lib/useCalmMotion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -35,6 +36,7 @@ export const Hero = () => {
   const [wordIndex, setWordIndex] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const visualY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const calm = useCalmMotion();
 
   useEffect(() => {
     if (reduce) return;
@@ -85,7 +87,7 @@ export const Hero = () => {
           </div>
 
           <motion.div
-            style={{ y: visualY }}
+            style={calm ? undefined : { y: visualY }}
             className="mx-auto mt-6 w-full max-w-[30rem] lg:mt-0 lg:max-w-[36rem] 2xl:mr-0 2xl:max-w-[40rem]"
           >
             <StackWithPractices />

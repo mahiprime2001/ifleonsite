@@ -53,8 +53,8 @@ export default function TechStackPage({ usage = {} }: { usage?: Record<string, n
               key={stack.title}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, delay: (i % 3) * 0.08, ease: EASE }}
+              viewport={{ once: true, margin: "-20px" }}
+              transition={{ duration: 0.5, delay: (i % 3) * 0.08, ease: EASE }}
               className="border-b border-line py-10 sm:pr-8 lg:[&:not(:nth-child(3n+1))]:border-l lg:[&:not(:nth-child(3n+1))]:pl-8 sm:max-lg:[&:nth-child(even)]:border-l sm:max-lg:[&:nth-child(even)]:pl-8"
             >
               <p className="font-mono text-xs text-ink-4">{String(i + 1).padStart(2, "0")}</p>

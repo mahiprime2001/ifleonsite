@@ -55,6 +55,8 @@ export function ChatWidget() {
   const [looking, setLooking] = useState(false);
   /* The reply being typed out: the whole text and how much of it shows. */
   const [typing, setTyping] = useState<{ text: string; shown: number } | null>(null);
+  /* On phones the open chat fills the visible screen (the part above the keyboard); null elsewhere. */
+  const [sheet, setSheet] = useState<{ top: number; height: number } | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -87,8 +89,33 @@ export function ChatWidget() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [lines, busy, open, typing?.shown]);
 
+  // On a computer the cursor goes straight to the text box. On a phone that would pop the keyboard up
+  // over the greeting, so there the visitor taps the box when ready.
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (open && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+  }, [open]);
+
+  // Phones: the chat becomes a full-screen sheet that follows the visible area, so the keyboard never
+  // pushes the header and greeting off screen, and the page behind it doesn't scroll.
+  useEffect(() => {
+    if (!open) return;
+    const phone = window.matchMedia("(max-width: 639px)");
+    const view = window.visualViewport;
+    const update = () => setSheet(phone.matches && view ? { top: view.offsetTop, height: view.height } : null);
+    const frame = requestAnimationFrame(update);
+    view?.addEventListener("resize", update);
+    view?.addEventListener("scroll", update);
+    phone.addEventListener("change", update);
+    const previous = document.body.style.overflow;
+    if (phone.matches) document.body.style.overflow = "hidden";
+    return () => {
+      cancelAnimationFrame(frame);
+      view?.removeEventListener("resize", update);
+      view?.removeEventListener("scroll", update);
+      phone.removeEventListener("change", update);
+      document.body.style.overflow = previous;
+      setSheet(null);
+    };
   }, [open]);
 
   // Say hello once per visit, a moment after the page opens.
@@ -205,7 +232,12 @@ export function ChatWidget() {
         <section
           role="dialog"
           aria-label={`Chat with ${receptionist} from IFLEON`}
-          className="surface flex h-[min(36rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden shadow-lift"
+          className={
+            sheet
+              ? "fixed inset-x-0 z-[80] flex flex-col overflow-hidden bg-white"
+              : "surface flex h-[min(36rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden shadow-lift"
+          }
+          style={sheet ? { top: sheet.top, height: sheet.height } : undefined}
         >
           <header className="flex items-center justify-between gap-3 bg-brand-900 px-5 py-3.5 text-white">
             <div className="flex items-center gap-3">
@@ -291,7 +323,7 @@ export function ChatWidget() {
               rows={1}
               maxLength={1000}
               placeholder="Type a message…"
-              className="input max-h-28 min-h-11 flex-1 resize-none !py-2.5 text-sm"
+              className="input max-h-28 min-h-11 flex-1 resize-none !py-2.5 !text-base sm:!text-sm"
             />
             <button
               type="submit"
@@ -336,26 +368,28 @@ export function ChatWidget() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-label={open ? "Close chat" : `Chat with ${receptionist}, the AI assistant`}
-        className={`relative flex size-16 items-center justify-center rounded-full shadow-lift transition active:translate-y-px ${
-          open
-            ? "bg-brand-700 text-white hover:bg-brand-800"
-            : "aria-bob bg-brand-100 ring-4 ring-white hover:ring-brand-200 hover:[animation-play-state:paused] focus-visible:[animation-play-state:paused]"
-        }`}
-      >
-        {open ? (
-          <X className="size-6" aria-hidden />
-        ) : (
-          <>
-            <Marshmallow size={54} mood={hello ? "wave" : "idle"} />
-            <span aria-hidden className="absolute bottom-0.5 right-0.5 size-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
-          </>
-        )}
-      </button>
+      {!sheet && (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-label={open ? "Close chat" : `Chat with ${receptionist}, the AI assistant`}
+          className={`relative flex size-16 items-center justify-center rounded-full shadow-lift transition active:translate-y-px ${
+            open
+              ? "bg-brand-700 text-white hover:bg-brand-800"
+              : "aria-bob bg-brand-100 ring-4 ring-white hover:ring-brand-200 hover:[animation-play-state:paused] focus-visible:[animation-play-state:paused]"
+          }`}
+        >
+          {open ? (
+            <X className="size-6" aria-hidden />
+          ) : (
+            <>
+              <Marshmallow size={54} mood={hello ? "wave" : "idle"} />
+              <span aria-hidden className="absolute bottom-0.5 right-0.5 size-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 }

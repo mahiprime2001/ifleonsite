@@ -280,7 +280,7 @@ export default function ChatPage() {
             aria-label={`Say hi to ${chat.receptionist}`}
             className="relative flex size-11 items-center justify-center rounded-full bg-white/10"
           >
-            <Marshmallow size={40} mood={voice.on ? "idle" : mood} />
+            <Marshmallow size={40} still />
             <span aria-hidden className="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-brand-900" />
           </button>
           <div className="min-w-0 flex-1">
@@ -291,9 +291,17 @@ export default function ChatPage() {
         </header>
         {voice.on && <div className="bg-brand-900">{stage(true)}</div>}
         {!voice.on && voice.problem && <p className="bg-amber-50 px-4 py-2 text-xs text-amber-800">{voice.problem}</p>}
-        <ChatThread chat={chat} large className="flex-1 bg-white px-4 pb-4 pt-4" />
-        {suggestions}
-        {composer}
+        <ChatThread chat={chat} large className={`flex-1 bg-white px-4 pt-4 ${voice.on ? "pb-4" : "pb-24"}`} />
+        <div className="relative">
+          {/* she sits on top of the message area, so every mood shows at a good size */}
+          {!voice.on && (
+            <button type="button" onClick={cheer} aria-label={`Say hi to ${chat.receptionist}`} className="absolute -top-[5.4rem] right-3 z-10 rounded-full">
+              <Marshmallow size={92} mood={mood} />
+            </button>
+          )}
+          {suggestions}
+          {composer}
+        </div>
         {footnote}
       </section>
     );

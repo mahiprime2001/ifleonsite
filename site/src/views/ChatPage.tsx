@@ -215,7 +215,7 @@ export default function ChatPage() {
         rows={1}
         maxLength={1000}
         disabled={busyVoice}
-        placeholder={voice.on ? "Voice chat is on, or type here" : "Type a message, in any language…"}
+        placeholder={voice.on ? "Or type here…" : isSheet ? "Message Aria…" : "Type a message, in any language…"}
         className="input max-h-32 min-h-12 flex-1 resize-none !py-3 !text-base"
       />
       {canTalk && !voice.on && (
@@ -235,14 +235,14 @@ export default function ChatPage() {
   );
 
   const suggestions = !started && !voice.on && (
-    <div className="flex flex-wrap gap-2 bg-white px-4 pb-3">
+    <div className={`flex gap-2 bg-white px-4 pb-3 ${isSheet ? "overflow-x-auto [scrollbar-width:none]" : "flex-wrap"}`}>
       {SUGGESTIONS.map((s) => (
         <button
           key={s}
           type="button"
           onClick={() => void chat.send(s)}
           disabled={chat.busy || !chat.enabled}
-          className="rounded-full border border-line-strong bg-white px-3.5 py-1.5 text-sm text-ink-2 transition hover:border-brand-600/40 hover:text-ink"
+          className="shrink-0 whitespace-nowrap rounded-full border border-line-strong bg-white px-3.5 py-1.5 text-sm text-ink-2 transition hover:border-brand-600/40 hover:text-ink"
         >
           {s}
         </button>
@@ -284,7 +284,7 @@ export default function ChatPage() {
             <span aria-hidden className="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-brand-900" />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="font-semibold leading-tight">{chat.receptionist}</h1>
+            <h1 className="font-sans text-base font-semibold leading-tight text-white">{chat.receptionist}</h1>
             <p className="truncate text-xs text-white/70">{status}</p>
           </div>
           {canTalk && !voice.on && talkButton(false)}

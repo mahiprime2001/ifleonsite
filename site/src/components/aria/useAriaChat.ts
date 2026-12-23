@@ -13,6 +13,8 @@ import type { Mood } from "../Marshmallow";
  */
 
 export type Line = { role: "visitor" | "bot"; content: string };
+/* Open times for a free call, grouped by day (India time), when Aria offers one. */
+export type SlotDay = { day: string; slots: { at: string; time: string }[] };
 type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
 
@@ -47,6 +49,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
   const [looking, setLooking] = useState(false);
   /* The reply being typed out: the whole text and how much of it shows. */
   const [typing, setTyping] = useState<{ text: string; shown: number } | null>(null);
+  const [slots, setSlots] = useState<SlotDay[] | null>(null);
   const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const replyHandler = useRef(onReply);
   /* The token as of now, for calls made right after a chat starts (state is a render behind). */
@@ -140,6 +143,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     if (message === undefined) setText("");
     setLooking(false);
     setWaving(false);
+    setSlots(null);
     setLines((l) => [...l, { role: "visitor", content: said }]);
     setBusy(true);
     const chat = await ensureChat();
@@ -147,10 +151,11 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
       setBusy(false);
       return;
     }
-    const result = await call<{ reply: string; name: string }>({ action: "send", token: chat, text: said });
+    const result = await call<{ reply: string; name: string; slots?: SlotDay[] }>({ action: "send", token: chat, text: said });
     setBusy(false);
     if (result.ok && result.reply) {
       if (result.name) setVisitor(result.name);
+      if (result.slots?.length) setSlots(result.slots);
       replyHandler.current?.(result.reply);
       if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
       else setTyping({ text: result.reply, shown: 0 });
@@ -168,16 +173,18 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     if (busy || typing) return null;
     setError(null);
     setWaving(false);
+    setSlots(null);
     setBusy(true);
     const chat = await ensureChat();
     if (!chat) {
       setBusy(false);
       return null;
     }
-    const result = await call<{ heard: string; reply: string; name: string }>({ action: "voice", token: chat, audio });
+    const result = await call<{ heard: string; reply: string; name: string; slots?: SlotDay[] }>({ action: "voice", token: chat, audio });
     setBusy(false);
     if (result.ok && result.reply) {
       if (result.name) setVisitor(result.name);
+      if (result.slots?.length) setSlots(result.slots);
       setLines((l) => [...l, { role: "visitor", content: result.heard ?? "🎤" }]);
       replyHandler.current?.(result.reply);
       if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
@@ -189,11 +196,40 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     return null;
   }
 
-  /* Her latest reply as speech (base64 WAV), or null if the voice isn't available. */
-  async function fetchSpeech(): Promise<string | null> {
+  /* The visitor picked a call time: the team is asked to confirm it (nothing is booked until they do). */
+  async function book(at: string, label: string) {
+    const chat = tokenRef.current;
+    if (!chat || busy || typing) return;
+    setError(null);
+    setSlots(null);
+    setLines((l) => [...l, { role: "visitor", content: `I'd like a call on ${label}.` }]);
+    setBusy(true);
+    const result = await call<{ reply: string }>({ action: "book", token: chat, at });
+    setBusy(false);
+    if (result.ok && result.reply) {
+      replyHandler.current?.(result.reply);
+      if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
+      else setTyping({ text: result.reply, shown: 0 });
+      return;
+    }
+    setError(result.error ?? "Something went wrong.");
+  }
+
+  /* Her latest reply as streamed speech (raw 16-bit PCM pieces), or null if voice isn't available. */
+  async function streamSpeech(signal?: AbortSignal): Promise<{ body: ReadableStream<Uint8Array>; rate: number } | null> {
     if (!tokenRef.current) return null;
-    const result = await call<{ audio: string }>({ action: "speak", token: tokenRef.current });
-    return result.ok && result.audio ? result.audio : null;
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "speak", token: tokenRef.current, stream: true }),
+        signal,
+      });
+      if (!res.ok || !res.body || !res.headers.get("content-type")?.startsWith("application/octet-stream")) return null;
+      return { body: res.body, rate: Number(res.headers.get("x-sample-rate")) || 24_000 };
+    } catch {
+      return null;
+    }
   }
 
   function restart() {
@@ -202,6 +238,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     setVisitor("");
     setLines([]);
     setTyping(null);
+    setSlots(null);
     setError(null);
   }
 
@@ -226,7 +263,10 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     onType,
     send,
     sendVoice,
-    fetchSpeech,
+    slots,
+    closeSlots: () => setSlots(null),
+    book,
+    streamSpeech,
     restart,
   };
 }

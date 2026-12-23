@@ -63,8 +63,6 @@ async function toWav(blob: Blob): Promise<string> {
   }
 }
 
-const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-
 export function useAriaVoice(chat: AriaChat) {
   const [state, setState] = useState<VoiceState>("off");
   const [level, setLevel] = useState(0);
@@ -76,10 +74,11 @@ export function useAriaVoice(chat: AriaChat) {
     analyser: null as AnalyserNode | null,
     recorder: null as MediaRecorder | null,
     timer: 0 as ReturnType<typeof setInterval> | 0,
-    audio: null as HTMLAudioElement | null,
-    url: "",
     /* Ends the current recording now, keeping it if anything was said. */
     finish: null as (() => void) | null,
+    /* Her streamed speech: the pieces queued to play, and the download, so both can be stopped. */
+    sources: [] as AudioBufferSourceNode[],
+    abort: null as AbortController | null,
   });
   const chatRef = useRef(chat);
   useEffect(() => {
@@ -94,12 +93,17 @@ export function useAriaVoice(chat: AriaChat) {
 
   function stopAudio() {
     const l = live.current;
-    if (l.audio) {
-      l.audio.onended = null;
-      l.audio.pause();
+    l.abort?.abort();
+    l.abort = null;
+    for (const source of l.sources) {
+      source.onended = null;
+      try {
+        source.stop();
+      } catch {
+        // never started
+      }
     }
-    if (l.url) URL.revokeObjectURL(l.url);
-    l.url = "";
+    l.sources = [];
   }
 
   /* One turn: record until the visitor has spoken and gone quiet (or 20 s), then send it. */
@@ -181,27 +185,73 @@ export function useAriaVoice(chat: AriaChat) {
     }, 100);
   }
 
-  /* Her latest reply, spoken. Falls back quietly to text if the voice can't be had. */
+  /*
+   * Her latest reply, spoken as it streams in: each piece of sound is queued right behind the last,
+   * so she starts talking in about 3 seconds. Falls back quietly to text if the voice can't be had.
+   */
   async function say() {
     const l = live.current;
-    const audio = await chatRef.current.fetchSpeech();
-    if (!l.on) return;
-    if (!audio || !l.audio) return listen();
+    const ctx = l.ctx;
+    if (!ctx) return listen();
     stopAudio();
-    const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
-    l.url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-    l.audio.src = l.url;
-    l.audio.onended = () => {
+    const abort = new AbortController();
+    l.abort = abort;
+    const speech = await chatRef.current.streamSpeech(abort.signal);
+    if (!l.on || l.abort !== abort) return;
+    if (!speech) return listen();
+    await ctx.resume().catch(() => {});
+
+    const reader = speech.body.getReader();
+    // a little head start so a slow network doesn't make her stutter
+    let at = ctx.currentTime + 0.25;
+    let carry: Uint8Array | null = null;
+    let last: AudioBufferSourceNode | null = null;
+    let started = false;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done || l.abort !== abort) break;
+        let bytes = value;
+        if (carry) {
+          const joined = new Uint8Array(carry.length + bytes.length);
+          joined.set(carry);
+          joined.set(bytes, carry.length);
+          bytes = joined;
+          carry = null;
+        }
+        if (bytes.length % 2) {
+          carry = bytes.slice(-1);
+          bytes = bytes.slice(0, -1);
+        }
+        if (!bytes.length) continue;
+        // copy so the samples start on an even byte, as Int16Array needs
+        const pcm = new Int16Array(bytes.slice().buffer);
+        const buffer = ctx.createBuffer(1, pcm.length, speech.rate);
+        const channel = buffer.getChannelData(0);
+        for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 0x8000;
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        at = Math.max(at, ctx.currentTime + 0.02);
+        source.start(at);
+        at += buffer.duration;
+        l.sources.push(source);
+        last = source;
+        if (!started) {
+          started = true;
+          setState("speaking");
+        }
+      }
+    } catch {
+      // the stream broke: she stops where she got to
+    }
+    if (!l.on || l.abort !== abort) return;
+    if (!last) return listen();
+    last.onended = () => {
+      if (l.abort !== abort) return;
       stopAudio();
       if (l.on) listen();
     };
-    setState("speaking");
-    try {
-      await l.audio.play();
-    } catch {
-      stopAudio();
-      listen();
-    }
   }
 
   /* Starts voice mode (from a tap, so the browser allows the mic and the speaker). */
@@ -210,18 +260,19 @@ export function useAriaVoice(chat: AriaChat) {
     if (l.on) return;
     setProblem(null);
     setState("starting");
-    // Unlock audio playback now, inside the tap; later replies reuse this element.
-    l.audio ??= new Audio();
-    l.audio.src = SILENT_WAV;
-    l.audio.play().catch(() => {});
+    // Unlock sound now, inside the tap (Safari only allows it there): her streamed voice plays through
+    // this AudioContext, which also measures the mic.
+    l.ctx = new AudioContext();
+    void l.ctx.resume();
     try {
       l.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch {
+      void l.ctx.close();
+      l.ctx = null;
       setState("off");
       setProblem("I need your microphone to hear you. Please allow it in your browser, or type instead.");
       return;
     }
-    l.ctx = new AudioContext();
     l.analyser = l.ctx.createAnalyser();
     l.analyser.fftSize = 1024;
     l.ctx.createMediaStreamSource(l.stream).connect(l.analyser);

@@ -31,6 +31,17 @@ export async function POST(request: Request) {
       // Voice: hearing it, answering and speaking each take a few seconds.
       signal: AbortSignal.timeout(voice || body.startsWith('{"action":"speak"') ? 90_000 : 60_000),
     });
+    // Aria's streamed voice: passed on piece by piece, as it arrives.
+    if (res.ok && res.headers.get("content-type")?.startsWith("application/octet-stream") && res.body) {
+      return new Response(res.body, {
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Sample-Rate": res.headers.get("x-sample-rate") ?? "24000",
+          "Cache-Control": "no-store",
+          "X-Accel-Buffering": "no",
+        },
+      });
+    }
     return new Response(await res.text(), { status: res.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[chat] dashboard unreachable:", error);

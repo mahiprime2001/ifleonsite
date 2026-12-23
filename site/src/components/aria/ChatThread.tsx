@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { CalendarClock, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Marshmallow } from "../Marshmallow";
-import type { AriaChat } from "./useAriaChat";
+import type { AriaChat, SlotDay } from "./useAriaChat";
 
 /*
  * The conversation with Aria: her messages with her face beside the last of each run (like a
  * messenger), the visitor's on the right, her reply typing out, the thinking dots, and any error.
+ * When she offers a call, the open times show under her message to pick from.
  * Used by the corner bubble (ChatWidget.tsx) and the /chat page; scrolls to the newest line.
  */
 export function ChatThread({ chat, className = "", large = false }: { chat: AriaChat; className?: string; large?: boolean }) {
   const listRef = useRef<HTMLOListElement>(null);
-  const { shown, typing, busy, error, receptionist } = chat;
+  const { shown, typing, busy, error, receptionist, slots } = chat;
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [shown.length, busy, typing?.shown, error]);
+  }, [shown.length, busy, typing?.shown, error, slots]);
 
   const text = large ? "text-[0.95rem] leading-relaxed" : "text-sm";
   const bubble = `whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 ${text} text-ink`;
@@ -61,6 +63,11 @@ export function ChatThread({ chat, className = "", large = false }: { chat: Aria
             </span>
           </li>
         )}
+        {slots && !typing && !busy && (
+          <li>
+            <SlotPicker days={slots} large={large} onPick={chat.book} onClose={chat.closeSlots} />
+          </li>
+        )}
       </ol>
       {error && (
         <p role="alert" className="mx-4 mb-2 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -68,5 +75,50 @@ export function ChatThread({ chat, className = "", large = false }: { chat: Aria
         </p>
       )}
     </>
+  );
+}
+
+/* Open call times: a day, then a time. Picking one asks the team to confirm it. */
+function SlotPicker({ days, large, onPick, onClose }: { days: SlotDay[]; large: boolean; onPick: (at: string, label: string) => void; onClose: () => void }) {
+  const [day, setDay] = useState(0);
+  const current = days[Math.min(day, days.length - 1)];
+  const chip = large ? "px-3 py-1.5 text-sm" : "px-2.5 py-1 text-xs";
+  return (
+    <div className="rounded-2xl border border-line bg-white p-3 text-ink shadow-sm">
+      <div className="mb-2 flex items-center gap-2">
+        <CalendarClock aria-hidden className="size-4 text-brand-700" />
+        <p className={`flex-1 font-medium ${large ? "text-sm" : "text-xs"}`}>Pick a time for a free call (India time)</p>
+        <button type="button" onClick={onClose} aria-label="Close the call times" className="rounded-full p-1 text-ink-3 hover:bg-paper hover:text-ink">
+          <X aria-hidden className="size-4" />
+        </button>
+      </div>
+      <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Day">
+        {days.map((d, i) => (
+          <button
+            key={d.day}
+            type="button"
+            role="tab"
+            aria-selected={i === day}
+            onClick={() => setDay(i)}
+            className={`shrink-0 rounded-full border ${chip} ${i === day ? "border-brand-700 bg-brand-700 text-white" : "border-line text-ink-2 hover:border-brand-700"}`}
+          >
+            {d.day}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {current.slots.map((s) => (
+          <button
+            key={s.at}
+            type="button"
+            onClick={() => onPick(s.at, `${current.day}, ${s.time} IST`)}
+            className={`rounded-lg border border-line bg-paper ${chip} tabular-nums text-ink hover:border-brand-700 hover:text-brand-700`}
+          >
+            {s.time}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[0.7rem] text-ink-3">Nothing is booked until the team confirms it by email.</p>
+    </div>
   );
 }

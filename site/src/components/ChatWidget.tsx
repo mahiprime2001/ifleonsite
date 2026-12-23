@@ -168,7 +168,13 @@ export function ChatWidget() {
                 Not {visitor}? Start a new chat
               </button>
             ) : (
-              "Your details are used only to get back to you."
+              <>
+                {chat.receptionist} is an AI. By chatting you agree to our{" "}
+                <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
+                  Privacy Policy
+                </Link>
+                .
+              </>
             )}
           </p>
         </section>

@@ -14,7 +14,7 @@ export const ORGANIZATION = {
   address: { "@type": "PostalAddress", addressLocality: "Nellore", addressRegion: "Andhra Pradesh", addressCountry: "IN" },
 } as const;
 
-export type PageInfo = { title: string; description: string; changeFrequency?: "daily" | "monthly"; priority?: number };
+export type PageInfo = { title: string; description: string; changeFrequency?: "daily" | "monthly" | "yearly"; priority?: number };
 
 export const PAGES = {
   "/": {
@@ -64,6 +64,18 @@ export const PAGES = {
     title: "Chat with Aria — IFLEON's AI Front Desk | IFLEON",
     description:
       "Talk to Aria, IFLEON's friendly AI receptionist, by text or voice in English, Telugu or Hindi: ask about services, pricing or your project.",
+  },
+  "/privacy": {
+    title: "Privacy Policy | IFLEON",
+    description: "What personal data IFLEON collects on ifleon.com and in the Aria chat, why, who processes it, how long it's kept and your rights.",
+    changeFrequency: "yearly",
+    priority: 0.3,
+  },
+  "/terms": {
+    title: "Terms of Use | IFLEON",
+    description: "The terms for using ifleon.com, chatting with Aria and downloading software from IFLEON's project pages.",
+    changeFrequency: "yearly",
+    priority: 0.3,
   },
   "/blog": {
     title: "Tech Blog | IFLEON — AI, DevOps & Cloud Engineering",

@@ -192,46 +192,55 @@ export default function ChatPage() {
   );
 
   const composer = (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void chat.send();
-      }}
-      className="flex items-end gap-2 border-t border-line bg-white p-3"
-    >
-      <label className="sr-only" htmlFor="chat-page-text">
-        Your message
-      </label>
-      <textarea
-        id="chat-page-text"
-        value={chat.text}
-        onChange={(e) => chat.onType(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            void chat.send();
-          }
+    <div className="border-t border-line bg-white">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void chat.send();
         }}
-        rows={1}
-        maxLength={1000}
-        disabled={busyVoice}
-        placeholder={voice.on ? "Or type here…" : isSheet ? "Message Aria…" : "Type a message, in any language…"}
-        className="input max-h-32 min-h-12 flex-1 resize-none !py-3 !text-base"
-      />
-      {canTalk && !voice.on && (
-        <button type="button" onClick={() => void voice.start()} aria-label="Talk instead of typing" className="btn-secondary !size-12 shrink-0 !p-0">
-          <Mic className="size-5" aria-hidden />
-        </button>
-      )}
-      <button
-        type="submit"
-        disabled={chat.busy || Boolean(chat.typing) || !chat.text.trim()}
-        aria-label="Send"
-        className="btn-primary !size-12 shrink-0 !p-0 disabled:opacity-50"
+        className="flex items-end gap-2 p-3"
       >
-        <Send className="size-4" aria-hidden />
-      </button>
-    </form>
+        <label className="sr-only" htmlFor="chat-page-text">
+          Your message
+        </label>
+        <textarea
+          id="chat-page-text"
+          value={chat.text}
+          onChange={(e) => chat.onType(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void chat.send();
+            }
+          }}
+          rows={1}
+          maxLength={1000}
+          disabled={busyVoice}
+          placeholder={voice.on ? "Or type here…" : isSheet ? "Message Aria…" : "Type a message, in any language…"}
+          className="input max-h-32 min-h-12 flex-1 resize-none !py-3 !text-base"
+        />
+        {canTalk && !voice.on && (
+          <button type="button" onClick={() => void voice.start()} aria-label="Talk instead of typing" className="btn-secondary !size-12 shrink-0 !p-0">
+            <Mic className="size-5" aria-hidden />
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={chat.busy || Boolean(chat.typing) || !chat.text.trim()}
+          aria-label="Send"
+          className="btn-primary !size-12 shrink-0 !p-0 disabled:opacity-50"
+        >
+          <Send className="size-4" aria-hidden />
+        </button>
+      </form>
+      <p className="px-4 pb-2 text-center text-[0.68rem] text-ink-3">
+        {chat.receptionist} is an AI and can make mistakes. By chatting you agree to our{" "}
+        <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
+          Privacy Policy
+        </Link>
+        .
+      </p>
+    </div>
   );
 
   const suggestions = !started && !voice.on && (

@@ -136,6 +136,14 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
           <p suppressHydrationWarning>
             &copy; {new Date().getFullYear()} IFLEON. Founded by S. Mahendra Reddy in 2022.
           </p>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link to="/privacy" className="transition-colors hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="transition-colors hover:text-white">
+              Terms of Use
+            </Link>
+          </nav>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

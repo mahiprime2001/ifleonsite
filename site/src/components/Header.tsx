@@ -129,7 +129,8 @@ export const Header = ({ logoUrl = null }: { logoUrl?: string | null }) => {
             exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.5, ease: EASE }}
           >
-            <nav aria-label="Mobile" className="shell flex flex-col">
+            {/* Any tap on a link closes the menu, also for links on the same page (e.g. /#contact on the home page). */}
+            <nav aria-label="Mobile" className="shell flex flex-col" onClick={(e) => (e.target as HTMLElement).closest("a") && setMenuOpen(false)}>
               {[{ label: "Home", path: "/" }, ...NAV].map((link, i) => (
                 <motion.div
                   key={link.path}

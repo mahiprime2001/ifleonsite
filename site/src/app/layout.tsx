@@ -39,7 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...baseMetadata, icons: { icon: logo ?? "/logo.svg", apple: logo ?? "/logo.png" } };
 }
 
-export const viewport: Viewport = { themeColor: "#FAF8F4" };
+// "only light": the design is light only, so browsers must not darken it themselves (some Android browsers do, leaving dark text on black).
+export const viewport: Viewport = { themeColor: "#FAF8F4", colorScheme: "only light" };
 
 const GTM_ID = "GTM-MM5GJ8VG";
 

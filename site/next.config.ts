@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
       { source: "/page-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/sitemap-blog.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/sitemap-pages.xml", destination: "/sitemap.xml", permanent: true },
+      // Addresses people (and other sites) guess.
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/terms-of-use", destination: "/terms", permanent: true },
+      { source: "/terms-and-conditions", destination: "/terms", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: false },
+      { source: "/work", destination: "/portfolio", permanent: true },
     ];
   },
   async headers() {

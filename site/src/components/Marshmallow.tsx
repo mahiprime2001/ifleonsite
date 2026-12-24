@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 /*
  * The chat's character (ChatWidget.tsx): a soft marshmallow with a little headset, the front desk.
@@ -14,7 +14,32 @@ import { useId } from "react";
  *   idle  — breathes and blinks
  * Animations live in globals.css (.mm-*); visitors who prefer less motion see her still. Decorative:
  * the surrounding button or text says what's going on, so the drawing is hidden from screen readers.
+ *
+ * Outfits: for festivals she dresses up (a Santa hat, a party hat, a kite, a flag, Holi colours, a diya).
+ * The dashboard decides which, by date or the owner's pick; useAriaChat calls setOutfit() with it, and
+ * every drawing of her on the page follows.
  */
+export type Outfit = "santa" | "party" | "kite" | "flag" | "colours" | "diya";
+const OUTFITS: Outfit[] = ["santa", "party", "kite", "flag", "colours", "diya"];
+
+let wearing: Outfit | null = null;
+const listeners = new Set<() => void>();
+export function setOutfit(outfit: unknown) {
+  const next = OUTFITS.includes(outfit as Outfit) ? (outfit as Outfit) : null;
+  if (next === wearing) return;
+  wearing = next;
+  listeners.forEach((l) => l());
+}
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const useOutfit = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => wearing,
+    () => null,
+  );
 export type Mood = "idle" | "wave" | "look" | "think" | "type" | "listen" | "talk" | "happy" | "sleep";
 
 const MOUTH: Record<Mood, React.ReactNode> = {
@@ -47,6 +72,7 @@ const CLOSED_EYES: Partial<Record<Mood, React.ReactNode>> = {
 
 export function Marshmallow({ size = 64, mood = "idle", still = false, className = "" }: { size?: number; mood?: Mood; still?: boolean; className?: string }) {
   const id = useId().replace(/[^\w-]/g, "");
+  const outfit = useOutfit();
   return (
     <svg
       width={size}
@@ -68,6 +94,28 @@ export function Marshmallow({ size = 64, mood = "idle", still = false, className
 
       <ellipse cx="40" cy="73" rx="19" ry="3" fill="#17583B" opacity="0.12" />
 
+      {/* Sankranti: a kite on a string from her left hand */}
+      {outfit === "kite" && (
+        <g className="mm-kite">
+          <path d="M9 18q-6 20 4 39" fill="none" stroke="#7A4A36" strokeWidth="0.6" />
+          <path d="M9 -5l8 11-8 12-8-12z" fill="#E8634A" />
+          <path d="M9 -5v23M1 6h16" stroke="#F5B83D" strokeWidth="0.9" />
+          <path d="M9 18q2 3-1 5q-2 2 1 5" fill="none" stroke="#3E9B6E" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* Diwali: a little lamp beside her */}
+      {outfit === "diya" && (
+        <g>
+          <path d="M60 68.5q7 8 14 0z" fill="#C2662D" />
+          <ellipse cx="67" cy="68.5" rx="7" ry="1.6" fill="#E08A45" />
+          <g className="mm-flame">
+            <path d="M67 67.5c-4.5-1-5-5.5 0-12.5c5 7 4.5 11.5 0 12.5z" fill="#F5B83D" />
+            <path d="M67 67c-2-.5-2.3-2.8 0-6.2c2.3 3.4 2 5.7 0 6.2z" fill="#FFF1B8" />
+          </g>
+        </g>
+      )}
+
       <g className="mm-body">
         {/* the marshmallow */}
         <rect x="18" y="16" width="44" height="52" rx="19" fill={`url(#mm-fill-${id})`} stroke="#E7DDCF" strokeWidth="1.5" />
@@ -79,6 +127,39 @@ export function Marshmallow({ size = 64, mood = "idle", still = false, className
         <rect x="59" y="30" width="5.5" height="9" rx="2.6" fill="#17583B" />
         <path d="M18 38.5q1 7 9.5 8" fill="none" stroke="#17583B" strokeWidth="1.7" strokeLinecap="round" />
         <circle className="mm-mic" cx="28" cy="46.5" r="1.8" fill="#3E9B6E" />
+
+        {/* Holi: splashes of colour */}
+        {outfit === "colours" && (
+          <g opacity="0.8">
+            <circle cx="25" cy="58" r="3" fill="#E85A9B" />
+            <circle cx="28.5" cy="61.5" r="1.2" fill="#E85A9B" />
+            <circle cx="55" cy="25" r="2.6" fill="#F5C518" />
+            <circle cx="51" cy="60" r="2.3" fill="#3EB370" />
+            <circle cx="27" cy="22" r="1.8" fill="#3F8EF0" />
+            <circle cx="57" cy="52" r="1.6" fill="#E85A9B" />
+            <circle cx="45" cy="64" r="1.1" fill="#3F8EF0" />
+            <circle cx="22" cy="50" r="1" fill="#F5C518" />
+          </g>
+        )}
+
+        {/* Christmas: a Santa hat, the tip flopping to the right */}
+        {outfit === "santa" && (
+          <g>
+            <path d="M22 21c2-13 14-18 26-16c10 2 16 7 20 13l-5 2c-5-5-10-7-13-6c5 2 8 5 8 7z" fill="#D63A3A" />
+            <rect x="19" y="18.5" width="42" height="6.5" rx="3.25" fill="#FFFFFF" stroke="#E7DDCF" strokeWidth="1" />
+            <circle cx="67.5" cy="19.5" r="3.4" fill="#FFFFFF" stroke="#E7DDCF" strokeWidth="1" />
+          </g>
+        )}
+
+        {/* New Year: a striped party hat */}
+        {outfit === "party" && (
+          <g transform="rotate(-14 40 19)">
+            <path d="M30 19L40 -3L50 19z" fill="#F5B83D" />
+            <path d="M35 8h10l1.36 3H33.64z" fill="#E8634A" />
+            <path d="M32.27 14h15.46l1.36 3H30.91z" fill="#3E9B6E" />
+            <circle cx="40" cy="-3.5" r="3" fill="#E8634A" />
+          </g>
+        )}
 
         {/* face: the gaze moves with the mood, the eyes blink inside it */}
         <g className="mm-face">
@@ -104,6 +185,19 @@ export function Marshmallow({ size = 64, mood = "idle", still = false, className
           <path d="M21 47l-8 11" stroke="#FFFDF8" strokeWidth="6" strokeLinecap="round" />
         </g>
         <g className="mm-arm-r">
+          {/* Republic Day, Independence Day: a little flag in her right hand, waving with it */}
+          {outfit === "flag" && (
+            <g>
+              <path d="M67.5 59L70 25" stroke="#8B6B4A" strokeWidth="1.4" strokeLinecap="round" />
+              <g className="mm-flag">
+                <rect x="70" y="25" width="14" height="3.2" fill="#FF9933" />
+                <rect x="70" y="28.2" width="14" height="3.2" fill="#FFFFFF" />
+                <rect x="70" y="31.4" width="14" height="3.2" fill="#138808" />
+                <circle cx="77" cy="29.8" r="1.25" fill="none" stroke="#000080" strokeWidth="0.5" />
+                <rect x="70" y="25" width="14" height="9.6" fill="none" stroke="#E7DDCF" strokeWidth="0.5" />
+              </g>
+            </g>
+          )}
           <path d="M59 47l8 11" stroke="#E2D6C5" strokeWidth="8" strokeLinecap="round" />
           <path d="M59 47l8 11" stroke="#FFFDF8" strokeWidth="6" strokeLinecap="round" />
         </g>

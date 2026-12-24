@@ -258,7 +258,22 @@
   .mm .mm-zzz text:nth-child(2) { animation-delay: 1.2s; }
 
   /* small copies (message avatars) stay still */
+  /* outfits: the kite sways, the diya flickers, the flag flutters */
+  .mm .mm-kite { transform-box: view-box; transform-origin: 13px 57px; animation: mm-sway 4s ease-in-out infinite; }
+  .mm .mm-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: mm-flicker 0.9s ease-in-out infinite alternate; }
+  .mm .mm-flag { transform-box: fill-box; transform-origin: 0 50%; animation: mm-flutter 1.4s ease-in-out infinite alternate; }
+  @keyframes mm-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes mm-flicker { from { transform: scale(1, 1); } to { transform: scale(0.88, 1.12); } }
+  @keyframes mm-flutter { from { transform: skewY(0deg) scaleX(1); } to { transform: skewY(-6deg) scaleX(0.92); } }
   .mm-still, .mm-still * { animation: none !important; }
+
+  /* Confetti when a visitor books a call (components/aria/confetti.ts) */
+  .confetti-piece {
+    position: fixed; top: -14px; width: 8px; height: 12px; border-radius: 2px;
+    pointer-events: none; z-index: 9999;
+    animation: confetti-fall var(--d) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  }
+  @keyframes confetti-fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); } }
 
   /* the launcher bobbing, the hello bubble popping in, the dots while she thinks */
   @keyframes aria-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }

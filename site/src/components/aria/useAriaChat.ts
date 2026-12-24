@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Mood } from "../Marshmallow";
+import { setOutfit, type Mood } from "../Marshmallow";
+import { burstConfetti } from "./confetti";
 
 /*
  * Aria's chat, shared by the corner bubble (ChatWidget.tsx) and the full page (/chat): whether the
@@ -17,7 +18,8 @@ export type Line = { role: "visitor" | "bot"; content: string };
 export type SlotDay = { day: string; slots: { at: string; time: string }[] };
 /* Projects Aria mentions, shown as cards under her reply. */
 export type ProjectCard = { slug: string; title: string; summary: string; category: string; downloads: boolean };
-type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean };
+/* outfit: what the marshmallow wears today (a festival), or null; confetti: a burst when a call is booked. */
+type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean; outfit?: string | null; confetti?: boolean };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
 
 const STORE = "ifleon-chat";
@@ -71,6 +73,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
         if (stop) return;
         setStatus(s.enabled ? s : { enabled: false });
         if (!s.enabled) return;
+        setOutfit(s.outfit);
         const saved = localStorage.getItem(STORE);
         if (!saved) return;
         const chat = await call<{ name: string; messages: Line[] }>({ action: "resume", token: saved });
@@ -216,6 +219,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     const result = await call<{ reply: string }>({ action: "book", token: chat, at });
     setBusy(false);
     if (result.ok && result.reply) {
+      if (status?.confetti !== false && !reducedMotion()) burstConfetti();
       replyHandler.current?.(result.reply);
       if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
       else setTyping({ text: result.reply, shown: 0 });

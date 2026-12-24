@@ -18,6 +18,15 @@ const MAX_MS = 20_000;
 const END_SILENCE_MS = 1300;
 const IDLE_RESTART_MS = 12_000;
 const MIN_SPEECH_MS = 350;
+/* A tap while listening sends the recording once it's at least this long, heard or not. */
+const MIN_SEND_MS = 800;
+/*
+ * Speech is "loud" against the room's background noise, which is tracked all the time (down fast,
+ * up slowly), so starting to talk straight away or a noisy room can't set the bar too high. The bar
+ * stays between these two levels.
+ */
+const MIN_BAR = 0.012;
+const MAX_BAR = 0.05;
 
 function wavBase64(samples: Float32Array, rate: number): string {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
@@ -79,6 +88,8 @@ export function useAriaVoice(chat: AriaChat) {
     /* Her streamed speech: the pieces queued to play, and the download, so both can be stopped. */
     sources: [] as AudioBufferSourceNode[],
     abort: null as AbortController | null,
+    /* The room's background noise level, kept from one turn to the next. */
+    floor: 0.006,
   });
   const chatRef = useRef(chat);
   useEffect(() => {
@@ -125,7 +136,8 @@ export function useAriaVoice(chat: AriaChat) {
     };
     const samples = new Float32Array(l.analyser.fftSize);
     const started = performance.now();
-    let floor = 0.01;
+    // the room noise heard in the last turn, if any
+    let floor = l.floor;
     let speechAt = 0;
     let speechMs = 0;
     let quietSince = 0;
@@ -151,7 +163,8 @@ export function useAriaVoice(chat: AriaChat) {
     };
     recorder.start(250);
     l.finish = () => {
-      keep = speechMs > 0;
+      // the visitor says they're done: send it, unless it's only a moment long
+      keep = speechMs > 0 || performance.now() - started >= MIN_SEND_MS;
       clearTimer();
       if (recorder.state === "recording") recorder.stop();
     };
@@ -163,9 +176,14 @@ export function useAriaVoice(chat: AriaChat) {
       const rms = Math.sqrt(sum / samples.length);
       setLevel(Math.min(1, rms * 12));
       const now = performance.now();
-      // the first moment sets the room's noise level; speech is clearly louder than it
-      if (now - started < 300) floor = Math.max(floor, rms);
-      const loud = rms > Math.max(0.02, floor * 2.5);
+      // the first moment sets the room's noise level (capped, in case they start talking at once)
+      if (now - started < 300) floor = Math.max(floor, Math.min(rms, MAX_BAR / 2.5));
+      const bar = Math.min(MAX_BAR, Math.max(MIN_BAR, floor * 2.5));
+      const loud = now - started >= 300 && rms > bar;
+      // then follow it: down quickly to quieter moments, up slowly in steady noise (very slowly while talking)
+      if (rms < floor) floor = floor * 0.5 + rms * 0.5;
+      else floor += (rms - floor) * (loud ? 0.005 : 0.05);
+      l.floor = floor;
       if (loud) {
         if (!speechAt) speechAt = now;
         speechMs += 100;

@@ -21,6 +21,8 @@ export type ProjectCard = { slug: string; title: string; summary: string; catego
 /* outfit: what the marshmallow wears today (a festival), or null; confetti: a burst when a call is booked. */
 export type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean; outfit?: string | null; confetti?: boolean };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
+/* A one-use pass for Gemini Live and the setup to send with it (dashboard lib/live-voice.ts). */
+export type LivePass = { token: string; setup: object };
 
 const STORE = "ifleon-chat";
 const WAVE_MS = 3000;
@@ -144,9 +146,25 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
   /* Sends what's in the text box, or `message` (a suggestion tapped, or words spoken). */
   async function send(message?: string) {
     const said = (message ?? text).trim();
-    if (!said || busy || typing) return;
-    setError(null);
+    if (!said || busy || typing) return null;
     if (message === undefined) setText("");
+    return deliver(said);
+  }
+
+  /* Live voice (useLiveVoice.ts): words Gemini heard. Returns her reply for Live to say, or null. */
+  async function sendHeard(said: string) {
+    if (busy) return null;
+    if (typing) {
+      // she's still typing the last answer: show it whole and move on
+      const last = typing.text;
+      setLines((l) => [...l, { role: "bot", content: last }]);
+      setTyping(null);
+    }
+    return deliver(said);
+  }
+
+  async function deliver(said: string): Promise<string | null> {
+    setError(null);
     setLooking(false);
     setWaving(false);
     setSlots(null);
@@ -156,7 +174,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     const chat = await ensureChat();
     if (!chat) {
       setBusy(false);
-      return;
+      return null;
     }
     // The page they're on, so "how much is this?" on a project page makes sense to her.
     const page = window.location.pathname;
@@ -169,10 +187,19 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
       replyHandler.current?.(result.reply);
       if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
       else setTyping({ text: result.reply, shown: 0 });
-      return;
+      return result.reply;
     }
     if (result.error?.includes("start again")) restart();
     setError(result.error ?? "Something went wrong.");
+    return null;
+  }
+
+  /* A one-use pass for Gemini Live voice (useLiveVoice.ts), or null if Live isn't available. */
+  async function livePass(): Promise<LivePass | null> {
+    const chat = await ensureChat();
+    if (!chat) return null;
+    const result = await call<LivePass>({ action: "live", token: chat });
+    return result.ok && result.token && result.setup ? { token: result.token, setup: result.setup } : null;
   }
 
   /*
@@ -276,7 +303,9 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     stopWaving: () => setWaving(false),
     onType,
     send,
+    sendHeard,
     sendVoice,
+    livePass,
     slots,
     closeSlots: () => setSlots(null),
     cards,

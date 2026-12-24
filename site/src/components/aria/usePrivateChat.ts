@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Mood } from "../Marshmallow";
-import type { AriaChat, Line } from "./useAriaChat";
+import type { AriaChat, Line, LivePass } from "./useAriaChat";
 
 /*
  * The owner's private assistant (/my-assistant): the same chat as Aria's (ChatThread, the stage, voice
@@ -147,17 +147,40 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
 
   async function send(message?: string) {
     const said = (message ?? text).trim();
-    if (!said || busy || typing || !passRef.current) return;
+    if (!said || busy || typing || !passRef.current) return null;
+    if (message === undefined) setText("");
+    return deliver(said);
+  }
+
+  /* Live voice (useLiveVoice.ts): words Gemini heard. Returns the reply for Live to say, or null. */
+  async function sendHeard(said: string) {
+    if (busy || !passRef.current) return null;
+    if (typing) {
+      const last = typing.text;
+      setLines((l) => [...l, { role: "bot", content: last }]);
+      setTyping(null);
+    }
+    return deliver(said);
+  }
+
+  async function deliver(said: string): Promise<string | null> {
     setError(null);
     setConfirm(null);
-    if (message === undefined) setText("");
     setLooking(false);
     setWaving(false);
     setLines((l) => [...l, { role: "visitor", content: said }]);
     setBusy(true);
     const result = await call<Answer>({ action: "send", id: chatRef.current, text: said });
     setBusy(false);
-    if (!took(result)) setError(result.error ?? "Something went wrong.");
+    if (took(result)) return result.reply ?? null;
+    setError(result.error ?? "Something went wrong.");
+    return null;
+  }
+
+  async function livePass(): Promise<LivePass | null> {
+    if (!passRef.current) return null;
+    const result = await call<LivePass>({ action: "live" });
+    return result.ok && result.token && result.setup ? { token: result.token, setup: result.setup } : null;
   }
 
   async function sendVoice(audio: string): Promise<string | null> {
@@ -268,6 +291,8 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
     onType,
     send,
     sendVoice,
+    sendHeard,
+    livePass,
     slots: null,
     closeSlots: () => {},
     cards: null,

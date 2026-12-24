@@ -6,7 +6,8 @@ import { Link } from "@/lib/router";
 import { Marshmallow, type Mood } from "../components/Marshmallow";
 import { ChatThread } from "../components/aria/ChatThread";
 import { useAriaChat, type AriaChat } from "../components/aria/useAriaChat";
-import { useAriaVoice, type VoiceState } from "../components/aria/useAriaVoice";
+import type { VoiceState } from "../components/aria/useAriaVoice";
+import { useVoice } from "../components/aria/useVoice";
 
 /*
  * ifleon.com/chat: the whole page is a chat with Aria, the front-desk marshmallow, with a voice mode
@@ -79,7 +80,7 @@ export function ChatRoom<T extends AriaChat>({
     onReply: () => cheer(),
   });
   const extra = extras?.(chat) ?? {};
-  const voice = useAriaVoice(chat);
+  const voice = useVoice(chat);
   const [sheet, setSheet] = useState<{ top: number; height: number } | null>(null);
   const greeted = useRef(false);
   const { enabled, wave } = chat;

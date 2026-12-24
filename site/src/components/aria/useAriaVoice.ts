@@ -29,6 +29,7 @@ const MIN_BAR = 0.008;
 /* Loudest moment of a turn below this: the mic gives (almost) nothing, e.g. muted or the wrong input. */
 const SILENT_MIC = 0.003;
 const MAX_BAR = 0.05;
+export const MIC: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
 function wavBase64(samples: Float32Array, rate: number): string {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
@@ -285,18 +286,21 @@ export function useAriaVoice(chat: AriaChat) {
     };
   }
 
-  /* Starts voice mode (from a tap, so the browser allows the mic and the speaker). */
-  async function start() {
+  /*
+   * Starts voice mode (from a tap, so the browser allows the mic and the speaker). Live voice that
+   * couldn't start hands over the sound and mic it already opened (useVoice.ts).
+   */
+  async function start(opened?: { ctx: AudioContext; stream: MediaStream }) {
     const l = live.current;
     if (l.on) return;
     setProblem(null);
     setState("starting");
     // Unlock sound now, inside the tap (Safari only allows it there): her streamed voice plays through
     // this AudioContext, which also measures the mic.
-    l.ctx = new AudioContext();
+    l.ctx = opened?.ctx ?? new AudioContext();
     void l.ctx.resume();
     try {
-      l.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      l.stream = opened?.stream ?? (await navigator.mediaDevices.getUserMedia({ audio: MIC }));
     } catch {
       void l.ctx.close();
       l.ctx = null;

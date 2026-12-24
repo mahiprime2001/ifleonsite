@@ -25,7 +25,9 @@ const MIN_SEND_MS = 800;
  * up slowly), so starting to talk straight away or a noisy room can't set the bar too high. The bar
  * stays between these two levels.
  */
-const MIN_BAR = 0.012;
+const MIN_BAR = 0.008;
+/* Loudest moment of a turn below this: the mic gives (almost) nothing, e.g. muted or the wrong input. */
+const SILENT_MIC = 0.003;
 const MAX_BAR = 0.05;
 
 function wavBase64(samples: Float32Array, rate: number): string {
@@ -142,6 +144,7 @@ export function useAriaVoice(chat: AriaChat) {
     let speechMs = 0;
     let quietSince = 0;
     let keep = false;
+    let peak = 0;
 
     recorder.onstop = async () => {
       clearTimer();
@@ -174,6 +177,7 @@ export function useAriaVoice(chat: AriaChat) {
       let sum = 0;
       for (const x of samples) sum += x * x;
       const rms = Math.sqrt(sum / samples.length);
+      peak = Math.max(peak, rms);
       setLevel(Math.min(1, rms * 12));
       const now = performance.now();
       // the first moment sets the room's noise level (capped, in case they start talking at once)
@@ -188,7 +192,10 @@ export function useAriaVoice(chat: AriaChat) {
         if (!speechAt) speechAt = now;
         speechMs += 100;
         quietSince = 0;
-        if (speechMs >= MIN_SPEECH_MS) setState("hearing");
+        if (speechMs >= MIN_SPEECH_MS) {
+          setState("hearing");
+          setProblem(null);
+        }
       } else if (speechAt && !quietSince) quietSince = now;
 
       const spoke = speechMs >= MIN_SPEECH_MS;
@@ -197,6 +204,12 @@ export function useAriaVoice(chat: AriaChat) {
         clearTimer();
         recorder.stop();
       } else if (!spoke && now - started > IDLE_RESTART_MS) {
+        // nothing heard for a while: say why, instead of quietly listening on
+        setProblem(
+          peak < SILENT_MIC
+            ? "I can't hear anything from your microphone. Check it isn't muted and that the right one is picked in your browser, or type instead."
+            : "You sound very quiet. Come a little closer, or tap me when you've finished speaking.",
+        );
         clearTimer();
         recorder.stop();
       }

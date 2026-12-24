@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Mic, PhoneOff, Send } from "lucide-react";
 import { Link } from "@/lib/router";
 import { Marshmallow, type Mood } from "../components/Marshmallow";
 import { ChatThread } from "../components/aria/ChatThread";
-import { useAriaChat } from "../components/aria/useAriaChat";
+import { useAriaChat, type AriaChat } from "../components/aria/useAriaChat";
 import { useAriaVoice, type VoiceState } from "../components/aria/useAriaVoice";
 
 /*
@@ -17,9 +17,35 @@ import { useAriaVoice, type VoiceState } from "../components/aria/useAriaVoice";
  * above the keyboard, and the stage opens over it during a voice call.
  * Beyond the chat's moods she listens, talks, gets happy when tapped or when a reply lands, and naps
  * when the page has been left alone for a minute.
+ *
+ * ChatRoom is the page itself, for any chat shaped like Aria's: the owner's private assistant
+ * (PrivateChatPage.tsx, /my-assistant) uses it too, with its own words, a lock screen and its chat list.
  */
 
-const SUGGESTIONS = ["What does IFLEON do?", "How much does a website cost?", "నాకు ఒక మొబైల్ app కావాలి", "मुझे एक वेबसाइट चाहिए"];
+/* The words that differ between Aria's page and the private assistant's. */
+export type RoomTexts = {
+  suggestions: string[];
+  online: string;
+  subtitle: string;
+  hint: string;
+  placeholder: string;
+  /* the line under the chat; null: the privacy note and "Not you? Start a new chat" (Aria's) */
+  footnote: string | null;
+  privacyNote: boolean;
+};
+
+const ARIA_TEXTS: RoomTexts = {
+  suggestions: ["What does IFLEON do?", "How much does a website cost?", "నాకు ఒక మొబైల్ app కావాలి", "मुझे एक वेबसाइट चाहिए"],
+  online: "Online · English · తెలుగు · हिंदी",
+  subtitle: "IFLEON front desk · ask about services, pricing or your project",
+  hint: "Talk in English, తెలుగు or हिंदी, or mix them. She answers out loud.",
+  placeholder: "Type a message, in any language…",
+  footnote: null,
+  privacyNote: true,
+};
+
+/* Extras a room can add: a screen instead of the chat (e.g. the code), and controls in its header. */
+export type RoomExtras = { gate?: ReactNode; tools?: ReactNode };
 const HAPPY_MS = 1600;
 const NAP_AFTER_MS = 60_000;
 
@@ -33,13 +59,26 @@ const VOICE_LABEL: Record<VoiceState, string> = {
 };
 
 export default function ChatPage() {
+  return <ChatRoom useChat={useAriaChat} texts={ARIA_TEXTS} />;
+}
+
+export function ChatRoom<T extends AriaChat>({
+  useChat,
+  texts,
+  extras,
+}: {
+  useChat: (options: { onReply?: (reply: string) => void }) => T;
+  texts: RoomTexts;
+  extras?: (chat: T) => RoomExtras;
+}) {
   const [happy, setHappy] = useState(false);
   const [napping, setNapping] = useState(false);
   const happyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const chat = useAriaChat({
+  const chat = useChat({
     // a little joy when her reply arrives
     onReply: () => cheer(),
   });
+  const extra = extras?.(chat) ?? {};
   const voice = useAriaVoice(chat);
   const [sheet, setSheet] = useState<{ top: number; height: number } | null>(null);
   const greeted = useRef(false);
@@ -123,8 +162,9 @@ export default function ChatPage() {
         ? "Typing…"
         : mood === "sleep"
           ? "Napping… tap me!"
-          : "Online · English · తెలుగు · हिंदी";
+          : texts.online;
 
+  if (extra.gate) return extra.gate;
   if (chat.status && !chat.enabled) {
     return (
       <section className="shell flex min-h-[70vh] flex-col items-center justify-center pb-16 pt-32 text-center">
@@ -186,7 +226,7 @@ export default function ChatPage() {
       {voice.problem && <p className="mt-3 max-w-xs rounded-xl bg-white/10 px-3 py-2 text-xs text-white">{voice.problem}</p>}
       {canTalk && <div className="mt-6">{talkButton(true)}</div>}
       {canTalk && !voice.on && !compact && (
-        <p className="mt-4 max-w-xs text-xs text-brand-100/60">Talk in English, తెలుగు or हिंदी, or mix them. She answers out loud.</p>
+        <p className="mt-4 max-w-xs text-xs text-brand-100/60">{texts.hint}</p>
       )}
     </div>
   );
@@ -216,7 +256,7 @@ export default function ChatPage() {
           rows={1}
           maxLength={1000}
           disabled={busyVoice}
-          placeholder={voice.on ? "Or type here…" : isSheet ? "Message Aria…" : "Type a message, in any language…"}
+          placeholder={voice.on ? "Or type here…" : isSheet ? `Message ${chat.receptionist}…` : texts.placeholder}
           className="input max-h-32 min-h-12 flex-1 resize-none !py-3 !text-base"
         />
         {canTalk && !voice.on && (
@@ -233,19 +273,21 @@ export default function ChatPage() {
           <Send className="size-4" aria-hidden />
         </button>
       </form>
-      <p className="px-4 pb-2 text-center text-[0.68rem] text-ink-3">
-        {chat.receptionist} is an AI and can make mistakes. By chatting you agree to our{" "}
-        <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
-          Privacy Policy
-        </Link>
-        .
-      </p>
+      {texts.privacyNote && (
+        <p className="px-4 pb-2 text-center text-[0.68rem] text-ink-3">
+          {chat.receptionist} is an AI and can make mistakes. By chatting you agree to our{" "}
+          <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 
   const suggestions = !started && !voice.on && (
     <div className={`flex gap-2 bg-white px-4 pb-3 ${isSheet ? "overflow-x-auto [scrollbar-width:none]" : "flex-wrap"}`}>
-      {SUGGESTIONS.map((s) => (
+      {texts.suggestions.map((s) => (
         <button
           key={s}
           type="button"
@@ -261,7 +303,9 @@ export default function ChatPage() {
 
   const footnote = (
     <p className="bg-white px-4 pb-2 text-center text-[0.7rem] text-ink-3">
-      {chat.token && chat.visitor ? (
+      {texts.footnote !== null ? (
+        texts.footnote
+      ) : chat.token && chat.visitor ? (
         <button type="button" onClick={chat.restart} className="hover:text-ink">
           Not {chat.visitor}? Start a new chat
         </button>
@@ -296,6 +340,7 @@ export default function ChatPage() {
             <h1 className="font-sans text-base font-semibold leading-tight text-white">{chat.receptionist}</h1>
             <p className="truncate text-xs text-white/70">{status}</p>
           </div>
+          {extra.tools}
           {canTalk && !voice.on && talkButton(false)}
         </header>
         {voice.on && <div className="bg-brand-900">{stage(true)}</div>}
@@ -325,11 +370,13 @@ export default function ChatPage() {
           <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <div>
               <h1 className="font-serif text-2xl leading-none">Chat with {chat.receptionist}</h1>
-              <p className="mt-1 text-xs text-ink-3">IFLEON front desk · ask about services, pricing or your project</p>
+              <p className="mt-1 text-xs text-ink-3">{texts.subtitle}</p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-3">
-              <span aria-hidden className="size-2 rounded-full bg-emerald-500" /> Online
-            </span>
+            {extra.tools ?? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-ink-3">
+                <span aria-hidden className="size-2 rounded-full bg-emerald-500" /> Online
+              </span>
+            )}
           </header>
           <ChatThread chat={chat} large className="min-h-0 flex-1 px-5 pb-4 pt-5" />
           {suggestions}

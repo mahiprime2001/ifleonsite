@@ -39,7 +39,8 @@ export function ChatWidget() {
   /* On phones the open chat fills the visible screen (the part above the keyboard); null elsewhere. */
   const [sheet, setSheet] = useState<{ top: number; height: number } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const onChatPage = pathname === "/chat";
+  // the full chat pages have their own chat (and the private assistant is no place for Aria)
+  const onChatPage = pathname === "/chat" || pathname === "/my-assistant";
 
   // On a computer the cursor goes straight to the text box. On a phone that would pop the keyboard up
   // over the greeting, so there the visitor taps the box when ready.

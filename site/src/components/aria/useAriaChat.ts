@@ -19,7 +19,7 @@ export type SlotDay = { day: string; slots: { at: string; time: string }[] };
 /* Projects Aria mentions, shown as cards under her reply. */
 export type ProjectCard = { slug: string; title: string; summary: string; category: string; downloads: boolean };
 /* outfit: what the marshmallow wears today (a festival), or null; confetti: a burst when a call is booked. */
-type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean; outfit?: string | null; confetti?: boolean };
+export type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean; outfit?: string | null; confetti?: boolean };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
 
 const STORE = "ifleon-chat";
@@ -283,6 +283,9 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     book,
     streamSpeech,
     restart,
+    /* Only the private assistant asks to confirm a job (usePrivateChat.ts); Aria never does. */
+    confirm: null as { label: string } | null,
+    answerConfirm: async (yes: boolean): Promise<void> => void yes,
   };
 }
 

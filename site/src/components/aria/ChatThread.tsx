@@ -18,7 +18,7 @@ export function ChatThread({ chat, className = "", large = false }: { chat: Aria
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [shown.length, busy, typing?.shown, error, slots, cards]);
+  }, [shown.length, busy, typing?.shown, error, slots, cards, chat.confirm]);
 
   const text = large ? "text-[0.95rem] leading-relaxed" : "text-sm";
   const bubble = `whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 ${text} text-ink`;
@@ -69,6 +69,16 @@ export function ChatThread({ chat, className = "", large = false }: { chat: Aria
             {cards.map((p) => (
               <ProjectTile key={p.slug} project={p} large={large} />
             ))}
+          </li>
+        )}
+        {chat.confirm && !typing && !busy && (
+          <li className={`${faceBox === "w-9" ? "pl-11" : "pl-9"} flex flex-wrap gap-2`}>
+            <button type="button" onClick={() => void chat.answerConfirm(true)} className="btn-primary !px-4 !py-2 text-sm">
+              ✅ {chat.confirm.label}
+            </button>
+            <button type="button" onClick={() => void chat.answerConfirm(false)} className="btn-secondary !px-4 !py-2 text-sm">
+              Cancel
+            </button>
           </li>
         )}
         {slots && !typing && !busy && (

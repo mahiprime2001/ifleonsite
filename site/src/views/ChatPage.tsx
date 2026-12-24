@@ -26,8 +26,8 @@ const NAP_AFTER_MS = 60_000;
 const VOICE_LABEL: Record<VoiceState, string> = {
   off: "",
   starting: "Getting the mic ready…",
-  listening: "I'm listening… tap when you're done",
-  hearing: "Mm-hm, go on… tap when you're done",
+  listening: "I'm listening…",
+  hearing: "Mm-hm, go on…",
   sending: "Let me think…",
   speaking: "Speaking… tap to interrupt",
 };
@@ -147,19 +147,11 @@ export default function ChatPage() {
   const started = chat.shown.some((l) => l.role === "visitor");
   const canTalk = chat.voiceAvailable && voice.supported;
 
-  const listening = voice.state === "listening" || voice.state === "hearing";
   const talkButton = (big: boolean) =>
     voice.on ? (
-      <span className="inline-flex flex-wrap items-center justify-center gap-2">
-        {listening && (
-          <button type="button" onClick={voice.interrupt} className={`btn-primary ${big ? "" : "!px-3 !py-2"}`}>
-            <Send className="h-4 w-4" aria-hidden /> {big ? "Done, send" : "Send"}
-          </button>
-        )}
-        <button type="button" onClick={voice.end} className={`btn-secondary ${big ? "" : "!px-3 !py-2"} !border-red-200 !text-red-700 hover:!bg-red-50`}>
-          <PhoneOff className="h-4 w-4" aria-hidden /> {big ? "End voice chat" : "End"}
-        </button>
-      </span>
+      <button type="button" onClick={voice.end} className={`btn-secondary ${big ? "" : "!px-3 !py-2"} !border-red-200 !text-red-700 hover:!bg-red-50`}>
+        <PhoneOff className="h-4 w-4" aria-hidden /> {big ? "End voice chat" : "End"}
+      </button>
     ) : (
       <button type="button" onClick={() => void voice.start()} disabled={!chat.enabled} className={`btn-primary ${big ? "" : "!px-3 !py-2"}`}>
         <Mic className="h-4 w-4" aria-hidden /> {big ? `Talk to ${chat.receptionist}` : "Talk"}

@@ -15,7 +15,7 @@ export type VoiceState = "off" | "starting" | "listening" | "hearing" | "sending
 
 const MAX_MS = 20_000;
 /* Silence after speech that ends a turn, and how long to wait for speech before starting over. */
-const END_SILENCE_MS = 1300;
+const END_SILENCE_MS = 900;
 const IDLE_RESTART_MS = 12_000;
 const MIN_SPEECH_MS = 350;
 /* A tap while listening sends the recording once it's at least this long, heard or not. */

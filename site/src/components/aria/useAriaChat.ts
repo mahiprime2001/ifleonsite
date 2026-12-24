@@ -15,6 +15,8 @@ import type { Mood } from "../Marshmallow";
 export type Line = { role: "visitor" | "bot"; content: string };
 /* Open times for a free call, grouped by day (India time), when Aria offers one. */
 export type SlotDay = { day: string; slots: { at: string; time: string }[] };
+/* Projects Aria mentions, shown as cards under her reply. */
+export type ProjectCard = { slug: string; title: string; summary: string; category: string; downloads: boolean };
 type Status = { enabled: boolean; name?: string; greeting?: string; voice?: boolean };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
 
@@ -50,6 +52,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
   /* The reply being typed out: the whole text and how much of it shows. */
   const [typing, setTyping] = useState<{ text: string; shown: number } | null>(null);
   const [slots, setSlots] = useState<SlotDay[] | null>(null);
+  const [cards, setCards] = useState<ProjectCard[] | null>(null);
   const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const replyHandler = useRef(onReply);
   /* The token as of now, for calls made right after a chat starts (state is a render behind). */
@@ -144,6 +147,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     setLooking(false);
     setWaving(false);
     setSlots(null);
+    setCards(null);
     setLines((l) => [...l, { role: "visitor", content: said }]);
     setBusy(true);
     const chat = await ensureChat();
@@ -151,11 +155,14 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
       setBusy(false);
       return;
     }
-    const result = await call<{ reply: string; name: string; slots?: SlotDay[] }>({ action: "send", token: chat, text: said });
+    // The page they're on, so "how much is this?" on a project page makes sense to her.
+    const page = window.location.pathname;
+    const result = await call<{ reply: string; name: string; slots?: SlotDay[]; projects?: ProjectCard[] }>({ action: "send", token: chat, text: said, page });
     setBusy(false);
     if (result.ok && result.reply) {
       if (result.name) setVisitor(result.name);
       if (result.slots?.length) setSlots(result.slots);
+      if (result.projects?.length) setCards(result.projects);
       replyHandler.current?.(result.reply);
       if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
       else setTyping({ text: result.reply, shown: 0 });
@@ -174,17 +181,19 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     setError(null);
     setWaving(false);
     setSlots(null);
+    setCards(null);
     setBusy(true);
     const chat = await ensureChat();
     if (!chat) {
       setBusy(false);
       return null;
     }
-    const result = await call<{ heard: string; reply: string; name: string; slots?: SlotDay[] }>({ action: "voice", token: chat, audio });
+    const result = await call<{ heard: string; reply: string; name: string; slots?: SlotDay[]; projects?: ProjectCard[] }>({ action: "voice", token: chat, audio });
     setBusy(false);
     if (result.ok && result.reply) {
       if (result.name) setVisitor(result.name);
       if (result.slots?.length) setSlots(result.slots);
+      if (result.projects?.length) setCards(result.projects);
       setLines((l) => [...l, { role: "visitor", content: result.heard ?? "🎤" }]);
       replyHandler.current?.(result.reply);
       if (reducedMotion()) setLines((l) => [...l, { role: "bot", content: result.reply! }]);
@@ -239,6 +248,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     setLines([]);
     setTyping(null);
     setSlots(null);
+    setCards(null);
     setError(null);
   }
 
@@ -265,6 +275,7 @@ export function useAriaChat({ onReply }: { onReply?: (reply: string) => void } =
     sendVoice,
     slots,
     closeSlots: () => setSlots(null),
+    cards,
     book,
     streamSpeech,
     restart,

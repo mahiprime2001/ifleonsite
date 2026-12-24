@@ -19,6 +19,16 @@ import { useAriaChat } from "./aria/useAriaChat";
  */
 
 const HELLO_SHOWN = "ifleon-aria-hello";
+
+/* What she says first and a one-tap question, for the page the visitor is on. */
+function pageHint(path: string): { hello?: string; ask: string } | null {
+  if (path === "/pricing") return { hello: "Questions about pricing? I can explain how it works.", ask: "Which way of working suits my project?" };
+  if (/^\/projects\/[\w-]+$/.test(path)) return { hello: "Curious about this project? Ask me anything about it.", ask: "Tell me about this project" };
+  if (path === "/projects") return { ask: "Do you have apps I can download?" };
+  if (path.startsWith("/services")) return { ask: "Which service fits my business?" };
+  if (path === "/portfolio") return { ask: "Have you done work like mine before?" };
+  return null;
+}
 const HELLO_AFTER_MS = 2500;
 
 export function ChatWidget() {
@@ -75,6 +85,8 @@ export function ChatWidget() {
 
   if (!chat.enabled || onChatPage) return null;
   const { receptionist, visitor, token } = chat;
+  const hint = pageHint(pathname);
+  const fresh = !chat.shown.some((l) => l.role === "visitor") && !chat.busy && !chat.typing;
 
   function dismissHello() {
     setHello(false);
@@ -122,6 +134,17 @@ export function ChatWidget() {
           </header>
 
           <ChatThread chat={chat} className="flex-1 px-4 pb-[4.5rem] pt-4" />
+          {hint && fresh && (
+            <div className="px-4 pb-2">
+              <button
+                type="button"
+                onClick={() => void chat.send(hint.ask)}
+                className="rounded-full border border-line bg-white px-3 py-1.5 text-left text-xs text-ink-2 transition hover:border-brand-700 hover:text-brand-700"
+              >
+                {hint.ask}
+              </button>
+            </div>
+          )}
 
           <form
             onSubmit={(e) => {
@@ -190,7 +213,7 @@ export function ChatWidget() {
             ) : (
               <>
                 <span className="font-semibold">Hi! I&apos;m {receptionist} 👋</span>
-                <span className="mt-1 block text-ink-2">I&apos;m the AI assistant here. Ask me anything about IFLEON, I&apos;m happy to help.</span>
+                <span className="mt-1 block text-ink-2">{hint?.hello ?? "I'm the AI assistant here. Ask me anything about IFLEON, I'm happy to help."}</span>
               </>
             )}
           </button>

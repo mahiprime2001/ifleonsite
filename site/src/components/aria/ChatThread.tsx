@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarClock, X } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Download, X } from "lucide-react";
+import { Link } from "@/lib/router";
 import { useEffect, useRef, useState } from "react";
 import { Marshmallow } from "../Marshmallow";
-import type { AriaChat, SlotDay } from "./useAriaChat";
+import type { AriaChat, ProjectCard, SlotDay } from "./useAriaChat";
 
 /*
  * The conversation with Aria: her messages with her face beside the last of each run (like a
@@ -13,11 +14,11 @@ import type { AriaChat, SlotDay } from "./useAriaChat";
  */
 export function ChatThread({ chat, className = "", large = false }: { chat: AriaChat; className?: string; large?: boolean }) {
   const listRef = useRef<HTMLOListElement>(null);
-  const { shown, typing, busy, error, receptionist, slots } = chat;
+  const { shown, typing, busy, error, receptionist, slots, cards } = chat;
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [shown.length, busy, typing?.shown, error, slots]);
+  }, [shown.length, busy, typing?.shown, error, slots, cards]);
 
   const text = large ? "text-[0.95rem] leading-relaxed" : "text-sm";
   const bubble = `whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 ${text} text-ink`;
@@ -61,6 +62,13 @@ export function ChatThread({ chat, className = "", large = false }: { chat: Aria
                 <span className="aria-dot size-1.5 rounded-full bg-current [animation-delay:0.3s]" />
               </span>
             </span>
+          </li>
+        )}
+        {cards && !typing && !busy && (
+          <li className={`${faceBox === "w-9" ? "pl-11" : "pl-9"} space-y-2`}>
+            {cards.map((p) => (
+              <ProjectTile key={p.slug} project={p} large={large} />
+            ))}
           </li>
         )}
         {slots && !typing && !busy && (
@@ -119,6 +127,27 @@ function SlotPicker({ days, large, onPick, onClose }: { days: SlotDay[]; large: 
         ))}
       </div>
       <p className="mt-2 text-[0.7rem] text-ink-3">Nothing is booked until the team confirms it by email.</p>
+    </div>
+  );
+}
+
+/* A project Aria mentioned: its name and summary, with links to its page and its download. */
+function ProjectTile({ project: p, large }: { project: ProjectCard; large: boolean }) {
+  return (
+    <div className="max-w-[88%] rounded-2xl border border-line bg-white p-3 text-ink shadow-sm">
+      {p.category && <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink-3">{p.category}</p>}
+      <p className={`font-medium ${large ? "text-[0.95rem]" : "text-sm"}`}>{p.title}</p>
+      {p.summary && <p className={`mt-0.5 line-clamp-2 text-ink-2 ${large ? "text-sm" : "text-xs"}`}>{p.summary}</p>}
+      <div className="mt-2 flex flex-wrap gap-2 text-xs font-medium">
+        <Link to={`/projects/${p.slug}`} className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 hover:border-brand-700 hover:text-brand-700">
+          View project <ArrowUpRight aria-hidden className="size-3" />
+        </Link>
+        {p.downloads && (
+          <Link to={`/projects/${p.slug}#download`} className="inline-flex items-center gap-1 rounded-full bg-brand-700 px-2.5 py-1 text-white hover:bg-brand-800">
+            <Download aria-hidden className="size-3" /> Download
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

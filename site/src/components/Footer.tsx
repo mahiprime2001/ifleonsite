@@ -8,6 +8,7 @@ import { useCalmMotion } from "@/lib/useCalmMotion";
 import { businessServices } from "../data/services";
 import { CopyButton } from "./CopyButton";
 import { LogoMark } from "./Logo";
+import { WHATSAPP_NUMBER, WhatsAppLink } from "./WhatsApp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -60,7 +61,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
             Have a system that should run <em className="text-brand-300">better</em>? Let&apos;s talk.
           </h2>
           <Link
-            to="/#contact"
+            to="/book"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-paper px-7 py-3.5 text-[0.95rem] font-semibold text-brand-950 transition hover:bg-white active:translate-y-px"
           >
             Book a free consultation
@@ -126,12 +127,24 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
                 <CopyButton value="info@ifleon.com" label="Copy email" tone="dark" />
               </span>
             </li>
+            <FooterLink to="/book">Book a free call</FooterLink>
+            <FooterLink to="/plan">Plan your project</FooterLink>
+            {WHATSAPP_NUMBER && (
+              <li>
+                <WhatsAppLink className="text-brand-100/80 transition-colors hover:text-white" />
+              </li>
+            )}
             <li className="text-brand-100/80">Nellore, Andhra Pradesh, India</li>
           </FooterColumn>
         </div>
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 py-6 text-xs text-brand-200/70 sm:flex-row sm:items-center">
+        {/* With the WhatsApp button showing, room below so it never covers this row */}
+        <div
+          className={`flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-brand-200/70 sm:flex-row sm:items-center ${
+            WHATSAPP_NUMBER ? "pb-24 min-[1440px]:pb-6" : "pb-6"
+          }`}
+        >
           {/* Cached pages can be from last year; the browser's year wins without a hydration error. */}
           <p suppressHydrationWarning>
             &copy; {new Date().getFullYear()} IFLEON. Founded by S. Mahendra Reddy in 2022.

@@ -6,6 +6,7 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Interactions } from "@/components/Interactions";
+import { WhatsAppButton } from "@/components/WhatsApp";
 import { getLogoUrl } from "@/lib/content";
 import { PAGES, SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header logoUrl={logoUrl} />
         <main id="main">{children}</main>
         <Footer logoUrl={logoUrl} />
+        <WhatsAppButton />
         <ChatWidget />
         <Script src="https://plausible.io/js/script.js" data-domain="ifleon.com" strategy="afterInteractive" />
         <Script id="gtm" strategy="afterInteractive">

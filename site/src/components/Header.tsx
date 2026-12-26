@@ -99,7 +99,7 @@ export const Header = ({ logoUrl = null }: { logoUrl?: string | null }) => {
             </nav>
 
             <div className="flex items-center gap-2">
-              <Link to="/#contact" className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">
+              <Link to="/book" className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">
                 Book a call
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -155,7 +155,7 @@ export const Header = ({ logoUrl = null }: { logoUrl?: string | null }) => {
                 transition={{ delay: 0.5, duration: 0.5, ease: EASE }}
                 className="pt-8"
               >
-                <Link to="/#contact" className="btn-primary w-full">
+                <Link to="/book" className="btn-primary w-full">
                   Book a free consultation
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>

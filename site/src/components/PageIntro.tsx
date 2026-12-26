@@ -68,7 +68,7 @@ export function IntroFacts({ items }: { items: Array<{ value: ReactNode; label: 
 export function PageCta({
   title,
   text,
-  to = "/#contact",
+  to = "/book",
   label = "Book a free consultation",
 }: {
   title: ReactNode;

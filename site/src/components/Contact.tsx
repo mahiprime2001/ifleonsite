@@ -4,7 +4,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { sendContact } from "../lib/api";
+import { Link } from "@/lib/router";
 import { CopyButton } from "./CopyButton";
+import { Field, Honeypot } from "./Field";
+import { WHATSAPP_NUMBER, WhatsAppLink } from "./WhatsApp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -109,6 +112,7 @@ export const Contact = () => {
                   </span>
                 ),
               },
+              ...(WHATSAPP_NUMBER ? [{ label: "WhatsApp", value: <WhatsAppLink className="hover:text-brand-700">Message us</WhatsAppLink> }] : []),
               { label: "Based in", value: "Nellore, Andhra Pradesh, India" },
               { label: "Reply time", value: "Within 24 hours" },
               { label: "First call", value: "Free, no commitment" },
@@ -119,6 +123,17 @@ export const Contact = () => {
               </div>
             ))}
           </dl>
+
+          <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
+            <Link to="/book" className="link-arrow">
+              Pick a time for a call
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link to="/plan" className="link-arrow">
+              Plan your project in 5 taps
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </motion.div>
 
         <motion.div
@@ -154,17 +169,7 @@ export const Contact = () => {
               </motion.div>
             ) : (
               <motion.form key="form" onSubmit={handleSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {/* Spam trap: hidden from people, bots fill it in. */}
-                <input
-                  type="text"
-                  name="website"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
-                />
+                <Honeypot value={website} onChange={setWebsite} />
 
                 <fieldset>
                   <legend className="text-sm font-medium text-ink">What do you need help with?</legend>
@@ -233,21 +238,3 @@ export const Contact = () => {
     </section>
   );
 };
-
-function Field({
-  label,
-  ...input
-}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <label className="mb-5 block">
-      <span className="text-sm font-medium text-ink">
-        {label}
-        {input.required && <span className="text-brand-700"> *</span>}
-      </span>
-      <input
-        {...input}
-        className="mt-2 w-full rounded-xl border border-line-strong bg-paper/60 px-4 py-3 text-base text-ink placeholder:text-ink-4 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-600/15"
-      />
-    </label>
-  );
-}

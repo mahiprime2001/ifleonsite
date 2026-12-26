@@ -25,7 +25,7 @@ export const PRIVACY: LegalDoc = {
     {
       heading: "What we collect",
       body: [
-        "- Contact form: your name, email, phone number (if you give one), the subject and your message.",
+        "- Contact form, project planner and call booking: your name, email, phone number (if you give one), the subject or time you pick, and your message or answers.",
         "- Chat with Aria, our AI receptionist: your name, email or phone number, and what you write in the chat.",
         "- Voice mode: while it is on, what you say is recorded in your browser and sent to us to be turned into text. We keep the text, not the recording.",
         "- Call bookings: the time you pick, with the name and contact details from the chat.",

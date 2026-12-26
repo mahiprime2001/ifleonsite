@@ -65,6 +65,14 @@ export const PAGES = {
     description:
       "Talk to Aria, IFLEON's friendly AI receptionist, by text or voice in English, Telugu or Hindi: ask about services, pricing or your project.",
   },
+  "/book": {
+    title: "Book a Free Call | IFLEON",
+    description: "Pick a time for a free 30-minute call with an IFLEON engineer about your AI, DevOps, cloud, security or software project.",
+  },
+  "/plan": {
+    title: "Project Planner — Five Quick Questions | IFLEON",
+    description: "Answer five quick questions about your project and get a short summary to send to IFLEON or bring to a free call.",
+  },
   "/privacy": {
     title: "Privacy Policy | IFLEON",
     description: "What personal data IFLEON collects on ifleon.com and in the Aria chat, why, who processes it, how long it's kept and your rights.",

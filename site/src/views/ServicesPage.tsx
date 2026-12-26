@@ -238,7 +238,9 @@ export default function ServicesPage({ texts }: { texts?: ServiceText[] | null }
             Not sure which one <em className="text-brand-300">fits?</em>
           </>
         }
-        text="Describe the problem in a few lines and we will suggest the right approach on a free call."
+        text="Answer five quick questions and we will suggest the right approach on a free call."
+        to="/plan"
+        label="Plan your project"
       />
 
       <ContactFormDialog

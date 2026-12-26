@@ -71,7 +71,7 @@ export const Hero = () => {
             </p>
 
             <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
-              <Link to="/#contact" className="btn-primary shine-on-hover group !px-7 !py-3.5 text-[0.95rem]">
+              <Link to="/book" className="btn-primary shine-on-hover group !px-7 !py-3.5 text-[0.95rem]">
                 Book a free consultation
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>

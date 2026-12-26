@@ -1,6 +1,6 @@
 /*
- * Shapes of the content the IFLEON dashboard serves (dashboard/src/app/api/public/), plus the two
- * calls the browser makes. Both go to this site's own /api routes, which forward them to the
+ * Shapes of the content the IFLEON dashboard serves (dashboard/src/app/api/public/), plus the
+ * calls the browser makes. They go to this site's own /api routes, which forward them to the
  * dashboard, so visitors never talk to the dashboard directly and no CORS is involved.
  * Pages load content on the server: see lib/content.ts.
  */
@@ -105,5 +105,66 @@ export async function sendContact(form: ContactForm): Promise<{ ok: true } | { o
     return { ok: false, error: data.error || "The message couldn't be sent. Please try again." };
   } catch {
     return { ok: false, error: "Couldn't reach the server. Check your connection and try again, or email info@ifleon.com." };
+  }
+}
+
+/* Open call times, from the dashboard: a day and its free half hours (India time). */
+export type CallDay = { day: string; slots: { at: string; time: string }[] };
+
+/* Empty when nothing is open or they can't be loaded; the page then points to the contact form. */
+export async function callTimes(): Promise<CallDay[]> {
+  try {
+    const res = await fetch("/api/book");
+    const data = (await res.json()) as { days?: CallDay[] };
+    return res.ok && Array.isArray(data.days) ? data.days : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface CallRequest {
+  at: string;
+  name: string;
+  email: string;
+  phone?: string;
+  note?: string;
+  /** Hidden spam trap: people leave it empty. */
+  website?: string;
+}
+
+/* taken: the dashboard turned the time or person down (e.g. someone just took it), so reload the times. */
+export async function bookCall(request: CallRequest): Promise<{ ok: true } | { ok: false; error: string; taken: boolean }> {
+  try {
+    const res = await fetch("/api/book", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (res.ok && data.ok) return { ok: true };
+    return { ok: false, error: data.error || "The request couldn't be sent. Please try again.", taken: res.status === 409 };
+  } catch {
+    return { ok: false, error: "Couldn't reach the server. Check your connection and try again, or email info@ifleon.com.", taken: false };
+  }
+}
+
+/* The project planner's summary on its way to the Book a call page, in this browser tab only. */
+const PLAN_NOTE = "ifleon-plan-note";
+
+export function keepPlanNote(note: string) {
+  try {
+    sessionStorage.setItem(PLAN_NOTE, note);
+  } catch {
+    // Storage is blocked: the note box simply starts empty.
+  }
+}
+
+export function takePlanNote() {
+  try {
+    const note = sessionStorage.getItem(PLAN_NOTE);
+    sessionStorage.removeItem(PLAN_NOTE);
+    return note;
+  } catch {
+    return null;
   }
 }

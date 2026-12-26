@@ -50,7 +50,7 @@ const centreAt = (i: number, p: number) => TRACK.lead + i * (TRACK.card + TRACK.
  * Desktop: the section pins and the steps travel sideways as you scroll (a horizontal track driven
  * by vertical scroll). The card passing the reading line lifts and its sketch turns dark; a labelled
  * step tracker underneath fills as you go. It plays only on the way down; going up, the section is one
- * ordinary screen to scroll past (lib/useDownwardTrack). Small screens get a vertical timeline with the same sketches.
+ * ordinary screen to scroll past (lib/useDownwardTrack). Small screens get a row of cards to swipe, with the same sketches.
  */
 export function Process() {
   const ref = useRef<HTMLElement | null>(null);
@@ -140,40 +140,72 @@ export function Process() {
         </div>
       </div>
 
-      {/* Mobile and tablet: vertical timeline */}
-      <div className="shell py-24 lg:hidden">
-        <p className="eyebrow">How we work</p>
-        <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.04] tracking-tightest">
-          Five steps. <em className="text-brand-700">No</em> surprises.
-        </h2>
-        <ol className="mt-12 space-y-12 border-l border-line pl-8">
-          {STEPS.map((step, i) => (
-            <motion.li
-              key={step.title}
-              initial={{ opacity: 0, x: 16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="relative"
-            >
-              <span className="absolute -left-[2.35rem] top-1.5 h-3 w-3 rounded-full border-2 border-paper bg-brand-600" />
-              <p className="font-mono text-xs text-ink-3">
-                {String(i + 1).padStart(2, "0")} · {step.detail}
-              </p>
-              <h3 className="mt-2 font-serif text-3xl font-normal">{step.title}</h3>
-              <div className="mt-4 h-44">
-                <Sketch index={i} dark={false} />
-              </div>
-              <p className="mt-4 leading-relaxed text-ink-2">{step.text}</p>
-              <p className="mt-3 text-sm text-ink-3">
-                <span className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-brand-700">You get · </span>
-                {step.outcome}
-              </p>
-            </motion.li>
-          ))}
-        </ol>
+      {/* Mobile and tablet: a row of cards to swipe */}
+      <div className="py-20 lg:hidden">
+        <div className="shell">
+          <p className="eyebrow">How we work</p>
+          <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.04] tracking-tightest">
+            Five steps. <em className="text-brand-700">No</em> surprises.
+          </h2>
+        </div>
+        <SwipeSteps />
       </div>
     </section>
+  );
+}
+
+/* The next card peeks in from the side, and the dots show how many there are (and jump to one). */
+function SwipeSteps() {
+  const row = useRef<HTMLOListElement | null>(null);
+  const [at, setAt] = useState(0);
+
+  function onScroll() {
+    const el = row.current;
+    if (!el) return;
+    const room = el.scrollWidth - el.clientWidth;
+    setAt(room > 0 ? Math.round((el.scrollLeft / room) * (STEPS.length - 1)) : 0);
+  }
+  function go(i: number) {
+    const el = row.current;
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: ((el.scrollWidth - el.clientWidth) * i) / (STEPS.length - 1), behavior: calm ? "auto" : "smooth" });
+  }
+
+  return (
+    <>
+      <ol
+        ref={row}
+        onScroll={onScroll}
+        tabIndex={0}
+        aria-label="The five steps"
+        className="mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
+      >
+        {STEPS.map((step, i) => (
+          <li key={step.title} className="flex w-[82vw] max-w-sm shrink-0 snap-start flex-col rounded-[1.5rem] border border-line bg-white p-5 shadow-soft">
+            <p className="font-mono text-xs text-ink-3">
+              {String(i + 1).padStart(2, "0")} · {step.detail}
+            </p>
+            <div className="mt-4 h-44">
+              <Sketch index={i} dark={i === at} />
+            </div>
+            <h3 className="mt-5 font-serif text-3xl font-normal">{step.title}</h3>
+            <p className="mt-2 leading-relaxed text-ink-2">{step.text}</p>
+            <p className="mt-auto pt-4 text-sm text-ink-3">
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-brand-700">You get · </span>
+              {step.outcome}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-2 flex justify-center">
+        {STEPS.map((step, i) => (
+          <button key={step.title} type="button" onClick={() => go(i)} aria-label={`Step ${i + 1}: ${step.title}`} aria-current={i === at ? "step" : undefined} className="grid h-11 w-9 place-items-center">
+            <span className={`h-2 rounded-full transition-all duration-300 ${i === at ? "w-6 bg-brand-700" : "w-2 bg-line-strong"}`} />
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 

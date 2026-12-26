@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Eye, Search } from "lucide-react";
 import { IntroFacts, PageIntro } from "../components/PageIntro";
+import { TopicArt } from "../components/TopicArt";
 import { Link } from "@/lib/router";
 import type { PostSummary } from "../lib/api";
 import { formatShortDate } from "@/lib/format";
@@ -157,14 +158,10 @@ export const Blog = ({ posts }: { posts: PostSummary[] }) => {
                 </div>
                 <div className="relative hidden border-l border-white/10 md:block">
                   <div aria-hidden className="absolute inset-0 iso-grid-bg opacity-[0.12] invert" />
-                  <svg
-                    viewBox="0 0 200 200"
-                    aria-hidden
-                    className="absolute inset-[18%] transition-transform duration-700 group-hover:rotate-12 group-hover:scale-105"
-                  >
-                    <circle cx="82" cy="100" r="52" fill="none" stroke="#FAF8F4" strokeOpacity="0.8" strokeWidth="2" />
-                    <circle cx="118" cy="100" r="52" fill="none" stroke="#84B699" strokeWidth="2" />
-                  </svg>
+                  <TopicArt
+                    tags={featured.tags}
+                    className="absolute inset-[18%] [--art-bg:theme(colors.brand.900)] h-[64%] w-[64%] text-brand-300 transition-transform duration-700 group-hover:scale-105"
+                  />
                 </div>
               </Link>
             </div>
@@ -198,28 +195,34 @@ export const Blog = ({ posts }: { posts: PostSummary[] }) => {
                   >
                     <Link
                       to={`/blog/${post.slug}`}
-                      className="group flex h-full flex-col rounded-2xl border border-line bg-white p-7 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
                     >
-                      <p className="flex items-center justify-between gap-3 font-mono text-[0.64rem] uppercase tracking-[0.16em] text-ink-3">
-                        <span>{formatShortDate(post.publishedAt)}</span>
-                        {post.tags[0] && <span className="truncate text-brand-700">#{post.tags[0]}</span>}
-                      </p>
-                      <h2 className="mt-4 font-serif text-2xl font-normal leading-snug transition-colors group-hover:text-brand-700">
-                        {post.title}
-                      </h2>
-                      <p className="mt-3 line-clamp-3 text-[0.95rem] leading-relaxed text-ink-2">{post.excerpt}</p>
-                      <span className="mt-auto flex items-center justify-between pt-6 text-sm">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-brand-700">
-                          Read
-                          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                        </span>
-                        {post.viewCount > 0 && (
-                          <span className="inline-flex items-center gap-1 text-xs text-ink-3">
-                            <Eye className="h-3.5 w-3.5" />
-                            {post.viewCount}
-                          </span>
-                        )}
+                      <span aria-hidden className="relative grid h-24 place-items-center border-b border-line bg-brand-50 text-brand-700 [--art-bg:theme(colors.brand.50)] sm:h-32">
+                        <span className="absolute inset-0 iso-grid-bg opacity-[0.18]" />
+                        <TopicArt tags={post.tags} className="relative h-16 transition-transform duration-500 group-hover:scale-110 sm:h-20" />
                       </span>
+                      <div className="flex flex-1 flex-col p-6 sm:p-7">
+                        <p className="flex items-center justify-between gap-3 font-mono text-[0.64rem] uppercase tracking-[0.16em] text-ink-3">
+                          <span>{formatShortDate(post.publishedAt)}</span>
+                          {post.tags[0] && <span className="truncate text-brand-700">#{post.tags[0]}</span>}
+                        </p>
+                        <h2 className="mt-4 font-serif text-2xl font-normal leading-snug transition-colors group-hover:text-brand-700">
+                          {post.title}
+                        </h2>
+                        <p className="mt-3 line-clamp-2 text-[0.95rem] sm:line-clamp-3 leading-relaxed text-ink-2">{post.excerpt}</p>
+                        <span className="mt-auto flex items-center justify-between pt-6 text-sm">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-brand-700">
+                            Read
+                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          </span>
+                          {post.viewCount > 0 && (
+                            <span className="inline-flex items-center gap-1 text-xs text-ink-3">
+                              <Eye className="h-3.5 w-3.5" />
+                              {post.viewCount}
+                            </span>
+                          )}
+                        </span>
+                      </div>
                     </Link>
                   </motion.li>
                 ))}

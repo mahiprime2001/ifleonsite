@@ -48,9 +48,9 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
       </div>
 
       <div className="shell relative z-10 pt-20 md:pt-28">
-        {/* Closing call to action */}
+        {/* Closing call to action; left out where the page already ends with its own (globals.css) */}
         <motion.div
-          className="flex flex-col gap-8 border-b border-white/10 pb-16 md:flex-row md:items-end md:justify-between"
+          className="footer-cta flex flex-col gap-8 border-b border-white/10 pb-16 md:flex-row md:items-end md:justify-between"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-20px" }}
@@ -69,8 +69,8 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
         </motion.div>
 
         {/* Links */}
-        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 pb-14 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-12 lg:pb-16 [.footer-cta+&]:pt-14 lg:[.footer-cta+&]:pt-16">
+          <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3">
               <LogoMark size={36} src={logoUrl} />
               <span className="font-serif text-2xl font-semibold tracking-[-0.03em] text-paper">ifleon</span>
@@ -117,7 +117,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
             ))}
           </FooterColumn>
 
-          <FooterColumn title="Contact">
+          <FooterColumn title="Contact" className="col-span-2 lg:col-span-1">
             <li>
               <span className="inline-flex items-center gap-3">
                 <a href="mailto:info@ifleon.com" className="text-brand-100/80 transition-colors hover:text-white">
@@ -158,9 +158,9 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
   );
 };
 
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterColumn({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <div>
+    <div className={className}>
       <h3 className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.18em] text-brand-300">{title}</h3>
       <ul className="mt-5 space-y-3 text-sm">{children}</ul>
     </div>

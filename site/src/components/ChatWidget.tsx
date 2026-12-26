@@ -30,12 +30,16 @@ function pageHint(path: string): { hello?: string; ask: string } | null {
   return null;
 }
 const HELLO_AFTER_MS = 2500;
+/* The bubble covers a bit of the page, so it leaves by itself (unless they're pointing at it). */
+const HELLO_FOR_MS = 8000;
 
 export function ChatWidget() {
   const pathname = usePathname();
   const chat = useAriaChat();
   const [open, setOpen] = useState(false);
   const [hello, setHello] = useState(false);
+  /* Pointer or keyboard is on the bubble: keep it. */
+  const [helloHeld, setHelloHeld] = useState(false);
   /* On phones the open chat fills the visible screen (the part above the keyboard); null elsewhere. */
   const [sheet, setSheet] = useState<{ top: number; height: number } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -71,12 +75,38 @@ export function ChatWidget() {
     };
   }, [open]);
 
-  // Say hello once per visit, a moment after the page opens.
+  // Say hello once per visit, a moment after the page opens. On phones, where the bubble would sit on
+  // the headline, only once they've scrolled past the first screen.
   useEffect(() => {
     if (!chat.enabled || onChatPage || sessionStorage.getItem(HELLO_SHOWN)) return;
-    const timer = setTimeout(() => setHello(true), HELLO_AFTER_MS);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const wave = () => {
+      timer = setTimeout(() => setHello(true), HELLO_AFTER_MS);
+    };
+    if (!window.matchMedia("(max-width: 639px)").matches) {
+      wave();
+      return () => clearTimeout(timer);
+    }
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.8) return;
+      window.removeEventListener("scroll", onScroll);
+      wave();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+    };
   }, [chat.enabled, onChatPage]);
+
+  useEffect(() => {
+    if (!hello || helloHeld) return;
+    const timer = setTimeout(() => {
+      setHello(false);
+      sessionStorage.setItem(HELLO_SHOWN, "1");
+    }, HELLO_FOR_MS);
+    return () => clearTimeout(timer);
+  }, [hello, helloHeld]);
 
   // Going to /chat closes the bubble.
   useEffect(() => {
@@ -205,7 +235,14 @@ export function ChatWidget() {
       )}
 
       {hello && !open && (
-        <div role="status" className="aria-pop surface relative mr-2 max-w-[16rem] p-4 pr-9 text-sm text-ink shadow-lift">
+        <div
+          role="status"
+          onPointerEnter={() => setHelloHeld(true)}
+          onPointerLeave={() => setHelloHeld(false)}
+          onFocus={() => setHelloHeld(true)}
+          onBlur={() => setHelloHeld(false)}
+          className="aria-pop surface relative mr-2 max-w-[16rem] px-4 py-3 pr-9 text-sm text-ink shadow-lift sm:py-4"
+        >
           <button type="button" onClick={toggle} className="text-left">
             {visitor ? (
               <>
@@ -214,7 +251,8 @@ export function ChatWidget() {
             ) : (
               <>
                 <span className="font-semibold">Hi! I&apos;m {receptionist} 👋</span>
-                <span className="mt-1 block text-ink-2">{hint?.hello ?? "I'm the AI assistant here. Ask me anything about IFLEON, I'm happy to help."}</span>
+                <span className="block text-ink-2 sm:hidden">Need a hand? Just ask.</span>
+                <span className="mt-1 hidden text-ink-2 sm:block">{hint?.hello ?? "I'm the AI assistant here. Ask me anything about IFLEON, I'm happy to help."}</span>
               </>
             )}
           </button>

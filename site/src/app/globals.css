@@ -81,6 +81,13 @@
     content: "";
     @apply h-px w-6 bg-brand-600;
   }
+  /* One closing call to action per page: the footer's gives way to the page's own banner or contact form */
+  body:has(main [data-own-cta]) .footer-cta {
+    @apply hidden;
+  }
+  body:has(main [data-own-cta]) .footer-cta + div {
+    padding-top: 0;
+  }
   /* Buttons: one primary per section, then secondary and text links */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-soft transition duration-200 hover:bg-brand-800 hover:shadow-lift active:translate-y-px;

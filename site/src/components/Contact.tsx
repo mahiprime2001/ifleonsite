@@ -79,7 +79,7 @@ export const Contact = () => {
   };
 
   return (
-    <section id="contact" className="relative scroll-mt-20 py-24 md:py-36">
+    <section data-own-cta id="contact" className="relative scroll-mt-20 py-24 md:py-36">
       <div className="shell grid gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <motion.div
           initial={{ opacity: 0, y: 28 }}

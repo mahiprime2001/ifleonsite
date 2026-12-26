@@ -77,7 +77,7 @@ export function PageCta({
   label?: string;
 }) {
   return (
-    <section className="py-20 md:py-28">
+    <section data-own-cta className="py-20 md:py-28">
       <div className="shell">
         <motion.div
           initial={{ opacity: 0, y: 28 }}

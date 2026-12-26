@@ -69,25 +69,19 @@ export async function getProject(slug: string) {
   return (await get<{ project: Project }>(`/projects/${encodeURIComponent(slug)}`, ["projects", `project:${slug}`]))?.project ?? null;
 }
 
-/* Testimonials are a nice-to-have on the home page: never let them take the page down. */
-export async function getTestimonials() {
-  try {
-    return (await get<{ testimonials: Testimonial[] }>("/testimonials", ["testimonials"]))?.testimonials ?? [];
-  } catch (error) {
-    console.error("[content] testimonials unavailable:", error);
-    return [];
-  }
+/*
+ * Like the posts: an error is thrown, not turned into "none". Next then keeps serving the last good page;
+ * an empty list would be saved as the new page, and the reviews vanish whenever the dashboard restarts.
+ */
+export function getTestimonials() {
+  return orEmptyDuringBuild(async () => (await get<{ testimonials: Testimonial[] }>("/testimonials", ["testimonials"]))?.testimonials ?? [], []);
 }
 
 /*
  * The Services, Pricing and FAQ wording edited on the dashboard (Website → Pages). null when nothing
- * is saved there or the dashboard can't be reached: the pages then use their built-in text.
+ * is saved there, or the dashboard can't be reached during a build: the pages then use their built-in
+ * text. Later errors are thrown, so the last good page stays (see getTestimonials).
  */
-export async function getSitePages(): Promise<Partial<SitePages> | null> {
-  try {
-    return (await get<{ pages: Partial<SitePages> | null }>("/pages", ["pages"]))?.pages ?? null;
-  } catch (error) {
-    if (!isBuild) console.error("[content] page text unavailable:", error);
-    return null;
-  }
+export function getSitePages(): Promise<Partial<SitePages> | null> {
+  return orEmptyDuringBuild(async () => (await get<{ pages: Partial<SitePages> | null }>("/pages", ["pages"]))?.pages ?? null, null);
 }

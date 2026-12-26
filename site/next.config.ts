@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
       { source: "/terms-of-use", destination: "/terms", permanent: true },
       { source: "/terms-and-conditions", destination: "/terms", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: false },
+      { source: "/about", destination: "/#about", permanent: false },
       { source: "/work", destination: "/portfolio", permanent: true },
     ];
   },

@@ -17,8 +17,8 @@ export const revalidate = 60; // seconds; keep in step with REVALIDATE_SECONDS i
 export const metadata: Metadata = pageMetadata("/");
 
 export default async function HomePage() {
-  // Projects are a nice-to-have here: if they can't load, the section is simply left out.
-  const [testimonials, posts, projects] = await Promise.all([getTestimonials(), getPosts(), getProjects().catch(() => [])]);
+  // If any of these fails, Next keeps serving the last good page (lib/content.ts).
+  const [testimonials, posts, projects] = await Promise.all([getTestimonials(), getPosts(), getProjects()]);
   const featured = projects.filter((p) => p.featured).slice(0, 4);
   return (
     <>

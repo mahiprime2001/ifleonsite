@@ -55,7 +55,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     // suppressHydrationWarning: browser extensions (Grammarly etc.) add attributes to <html>/<body>
     // before React loads. This only ignores those two elements' own attributes, not their children.
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    // The inline colours hold before (or without) the stylesheet, so a phone in dark mode never shows dark text on black.
+    <html
+      lang="en"
+      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
+      style={{ backgroundColor: "#FAF8F4", color: "#1C1B19", colorScheme: "only light" }}
+      suppressHydrationWarning
+    >
       <body suppressHydrationWarning>
         <a
           href="#main"

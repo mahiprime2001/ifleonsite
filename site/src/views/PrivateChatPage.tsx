@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, History, Lock, Plus, Trash2 } from "lucide-react";
 import { Link } from "@/lib/router";
 import { Marshmallow } from "../components/Marshmallow";
+import { TodayPanel } from "../components/aria/TodayPanel";
 import { usePrivateChat, type PrivateChat } from "../components/aria/usePrivateChat";
 import { ChatRoom, type RoomTexts } from "./ChatPage";
 
 /*
  * ifleon.com/my-assistant: the owner's private assistant, the same chat as /chat (typing or talking),
  * behind the secret code set on the dashboard (AI assistant → Private chat). Not linked anywhere and
- * not indexed. The chats are saved: the Chats menu reopens or deletes them.
+ * not indexed. The chats are saved: the Chats menu reopens or deletes them. Today shows new enquiries,
+ * calls and shortcuts (TodayPanel.tsx).
  */
 
 const TEXTS: RoomTexts = {
@@ -30,7 +32,12 @@ export default function PrivateChatPage() {
       texts={TEXTS}
       extras={(chat) => ({
         gate: !chat.ready ? <Waiting /> : !chat.pageOn ? <Unavailable /> : chat.locked ? <CodeGate chat={chat} /> : undefined,
-        tools: <ChatsMenu chat={chat} />,
+        tools: (
+          <div className="flex items-center gap-2">
+            <TodayPanel chat={chat} />
+            <ChatsMenu chat={chat} />
+          </div>
+        ),
       })}
     />
   );
@@ -119,7 +126,7 @@ function ChatsMenu({ chat }: { chat: PrivateChat }) {
         aria-expanded={open}
         className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white px-3 py-1.5 text-sm text-ink hover:border-brand-600/40"
       >
-        <History className="size-4" aria-hidden /> Chats
+        <History className="size-4" aria-hidden /> <span className="sr-only min-[420px]:not-sr-only">Chats</span>
       </button>
       {open && (
         <div className="absolute right-0 top-full z-[90] mt-2 w-[min(20rem,85vw)] rounded-2xl border border-line bg-white p-2 text-left text-ink shadow-lift">

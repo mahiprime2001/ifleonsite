@@ -12,6 +12,9 @@ import type { AriaChat, Line, LivePass } from "./useAriaChat";
  */
 
 type Status = { enabled: boolean; name?: string; voice?: boolean };
+export type OwnerCall = { id: number; name: string; when: string; today: boolean; past: boolean; status: "pending" | "confirmed"; by: "phone" | "link" };
+export type OwnerEnquiry = { id: number; name: string; subject: string; preview: string; at: string };
+export type OwnerToday = { enquiries: OwnerEnquiry[]; enquiryCount: number; calls: OwnerCall[] };
 export type ChatSummary = { id: number; title: string; at: string };
 type Result<T> = Partial<T> & { ok: boolean; error?: string };
 
@@ -35,6 +38,10 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
   const [waving, setWaving] = useState(false);
   const [typing, setTyping] = useState<{ text: string; shown: number } | null>(null);
   const [confirm, setConfirm] = useState<{ key: string; label: string } | null>(null);
+  /* The Today panel (TodayPanel.tsx); null until loaded. */
+  const [today, setToday] = useState<OwnerToday | null>(null);
+  const [todayBusy, setTodayBusy] = useState(false);
+  const [todayNote, setTodayNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const replyHandler = useRef(onReply);
   const passRef = useRef<string | null>(null);
@@ -53,6 +60,8 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
     setChatId(null);
     setLines([]);
     setConfirm(null);
+    setToday(null);
+    setTodayNote(null);
     if (message) setError(message);
   }
 
@@ -76,6 +85,36 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
     if (result.ok && result.chats) setChats(result.chats);
   }
 
+  async function loadToday() {
+    setTodayNote(null);
+    setTodayBusy(true);
+    const result = await call<{ today: OwnerToday }>({ action: "today" });
+    setTodayBusy(false);
+    // Locked while it was loading: show nothing.
+    if (!passRef.current) return;
+    if (result.ok && result.today) setToday(result.today);
+    else setTodayNote({ text: "Couldn't load your day. Try the refresh button.", bad: true });
+  }
+
+  async function answerCall(id: number, yes: boolean) {
+    setTodayBusy(true);
+    const result = await call({ action: "call", id, yes });
+    await loadToday();
+    if (!passRef.current) return;
+    setTodayNote(
+      result.ok
+        ? { text: `${yes ? "Confirmed." : "Asked them for another time."} Telegram has the details, and says if the email couldn't be sent.` }
+        : { text: result.error ?? "Something went wrong.", bad: true },
+    );
+  }
+
+  async function enquirySeen(id: number) {
+    setTodayBusy(true);
+    const result = await call({ action: "seen", id });
+    await loadToday();
+    if (!result.ok && passRef.current) setTodayNote({ text: result.error ?? "Something went wrong.", bad: true });
+  }
+
   // Is the page on? And is there a pass from earlier in this browser?
   useEffect(() => {
     let stop = false;
@@ -89,6 +128,7 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
           passRef.current = saved;
           setPass(saved);
           void loadChats();
+          void loadToday();
         }
       })
       .catch(() => !stop && setStatus({ enabled: false }));
@@ -238,6 +278,7 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
     setPass(result.pass);
     setWaving(true);
     void loadChats();
+    void loadToday();
   }
 
   function newChat() {
@@ -302,7 +343,7 @@ export function usePrivateChat({ onReply }: { onReply?: (reply: string) => void 
     confirm,
     answerConfirm,
   };
-  return { ...chat, locked: !pass, ready: status !== null, pageOn: !!status?.enabled, chats, chatId, unlock, newChat, openChat, removeChat, lock: () => lock() };
+  return { ...chat, locked: !pass, ready: status !== null, pageOn: !!status?.enabled, chats, chatId, unlock, newChat, openChat, removeChat, lock: () => lock(), today, todayBusy, todayNote, loadToday, answerCall, enquirySeen };
 }
 
 export type PrivateChat = ReturnType<typeof usePrivateChat>;

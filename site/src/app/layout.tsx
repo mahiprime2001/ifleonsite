@@ -6,8 +6,8 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Interactions } from "@/components/Interactions";
-import { WhatsAppButton } from "@/components/WhatsApp";
-import { getLogoUrl } from "@/lib/content";
+import { WhatsAppButton, WhatsAppProvider } from "@/components/WhatsApp";
+import { getBrand } from "@/lib/content";
 import { PAGES, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -35,7 +35,7 @@ const baseMetadata: Metadata = {
 
 /* The browser-tab icon follows the logo chosen on the dashboard; public/logo.svg is the built-in one. */
 export async function generateMetadata(): Promise<Metadata> {
-  const logo = await getLogoUrl();
+  const { logoUrl: logo } = await getBrand();
   // Phones want a PNG for the home-screen icon, so the built-in one uses public/logo.png there.
   return { ...baseMetadata, icons: { icon: logo ?? "/logo.svg", apple: logo ?? "/logo.png" } };
 }
@@ -51,7 +51,7 @@ const sans = Figtree({ subsets: ["latin"], variable: "--font-sans", display: "sw
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const logoUrl = await getLogoUrl();
+  const { logoUrl, whatsapp } = await getBrand();
   return (
     // suppressHydrationWarning: browser extensions (Grammarly etc.) add attributes to <html>/<body>
     // before React loads. This only ignores those two elements' own attributes, not their children.
@@ -81,10 +81,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </noscript>
         <Toaster position="top-center" richColors />
         <Interactions />
-        <Header logoUrl={logoUrl} />
-        <main id="main">{children}</main>
-        <Footer logoUrl={logoUrl} />
-        <WhatsAppButton />
+        <WhatsAppProvider number={whatsapp}>
+          <Header logoUrl={logoUrl} />
+          <main id="main">{children}</main>
+          <Footer logoUrl={logoUrl} />
+          <WhatsAppButton />
+        </WhatsAppProvider>
         <ChatWidget />
         <Script src="https://plausible.io/js/script.js" data-domain="ifleon.com" strategy="afterInteractive" />
         <Script id="gtm" strategy="afterInteractive">

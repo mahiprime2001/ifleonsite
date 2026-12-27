@@ -8,7 +8,7 @@ import { useCalmMotion } from "@/lib/useCalmMotion";
 import { businessServices } from "../data/services";
 import { CopyButton } from "./CopyButton";
 import { LogoMark } from "./Logo";
-import { WHATSAPP_NUMBER, WhatsAppLink } from "./WhatsApp";
+import { useWhatsAppNumber, WhatsAppLink } from "./WhatsApp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -33,6 +33,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
   const { scrollYProgress } = useScroll({ target: wordRef, offset: ["start end", "end end"] });
   const wordY = useTransform(scrollYProgress, [0, 1], ["60%", "16%"]);
   const calm = useCalmMotion();
+  const whatsapp = useWhatsAppNumber();
 
   return (
     <footer ref={wordRef} className="relative overflow-hidden bg-brand-950 text-brand-100">
@@ -129,7 +130,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
             </li>
             <FooterLink to="/book">Book a free call</FooterLink>
             <FooterLink to="/plan">Plan your project</FooterLink>
-            {WHATSAPP_NUMBER && (
+            {whatsapp && (
               <li>
                 <WhatsAppLink className="text-brand-100/80 transition-colors hover:text-white" />
               </li>
@@ -142,7 +143,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
         {/* With the WhatsApp button showing, room below so it never covers this row */}
         <div
           className={`flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-brand-200/70 sm:flex-row sm:items-center ${
-            WHATSAPP_NUMBER ? "pb-24 min-[1440px]:pb-6" : "pb-6"
+            whatsapp ? "pb-24 min-[1440px]:pb-6" : "pb-6"
           }`}
         >
           {/* Cached pages can be from last year; the browser's year wins without a hydration error. */}

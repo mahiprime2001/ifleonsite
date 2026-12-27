@@ -42,14 +42,27 @@ async function orEmptyDuringBuild<T>(load: () => Promise<T>, empty: T): Promise<
   }
 }
 
-/* The logo set on the dashboard (Settings → Logo), as a full URL; null = the built-in mark. Never fails the page. */
-export async function getLogoUrl(): Promise<string | null> {
+export type Brand = {
+  /* Settings → Logo, as a full URL; null = the built-in mark. */
+  logoUrl: string | null;
+  /* Website → WhatsApp: digits with the country code; null = no WhatsApp button. */
+  whatsapp: string | null;
+};
+
+let lastBrand: Brand = { logoUrl: null, whatsapp: null };
+
+/* Set on the dashboard, used on every page. Never fails the page: if the dashboard is away, the last known values stay. */
+export async function getBrand(): Promise<Brand> {
   try {
-    const brand = await get<{ logoUrl: string | null }>("/brand", ["brand"]);
-    return typeof brand?.logoUrl === "string" && /^https?:\/\//.test(brand.logoUrl) ? brand.logoUrl : null;
+    const brand = await get<Partial<Brand>>("/brand", ["brand"]);
+    lastBrand = {
+      logoUrl: typeof brand?.logoUrl === "string" && /^https?:\/\//.test(brand.logoUrl) ? brand.logoUrl : null,
+      whatsapp: typeof brand?.whatsapp === "string" && /^[1-9]\d{9,14}$/.test(brand.whatsapp) ? brand.whatsapp : null,
+    };
   } catch {
-    return null;
+    // keep the last known values
   }
+  return lastBrand;
 }
 
 export function getPosts() {

@@ -1,22 +1,29 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { createContext, useContext } from "react";
 import { SITE_URL } from "@/lib/seo";
 
 /*
- * IFLEON's public WhatsApp number: country code first, digits only (e.g. "91" + the ten digits).
- * While it is empty, no WhatsApp button shows anywhere.
+ * IFLEON's public WhatsApp number, set on the dashboard (Website → WhatsApp): digits with the country
+ * code. While there is none, nothing about WhatsApp shows anywhere.
  */
-export const WHATSAPP_NUMBER: string = "";
+const WhatsAppNumber = createContext<string | null>(null);
 
-const link = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+export function WhatsAppProvider({ number, children }: { number: string | null; children: React.ReactNode }) {
+  return <WhatsAppNumber.Provider value={number}>{children}</WhatsAppNumber.Provider>;
+}
+
+export const useWhatsAppNumber = () => useContext(WhatsAppNumber);
 
 /* WhatsApp opens with a first line already written, naming the page they came from. */
 function useWhatsApp() {
+  const number = useWhatsAppNumber();
   const path = usePathname() ?? "/";
   const url = `${SITE_URL}${path === "/" ? "" : path}`;
   return {
-    href: link(`Hi IFLEON, I'm looking at ${url} and have a question: `),
+    number,
+    href: `https://wa.me/${number}?text=${encodeURIComponent(`Hi IFLEON, I'm looking at ${url} and have a question: `)}`,
     target: "_blank",
     rel: "noopener noreferrer",
   };
@@ -25,8 +32,8 @@ function useWhatsApp() {
 /* The round button at the bottom left; Aria has the right. Not on the full chat pages. */
 export function WhatsAppButton() {
   const path = usePathname();
-  const props = useWhatsApp();
-  if (!WHATSAPP_NUMBER || path === "/chat" || path === "/my-assistant") return null;
+  const { number, ...props } = useWhatsApp();
+  if (!number || path === "/chat" || path === "/my-assistant") return null;
   return (
     <a
       {...props}
@@ -41,8 +48,8 @@ export function WhatsAppButton() {
 
 /* A plain text link, for lists of contact details. */
 export function WhatsAppLink({ className, children = "WhatsApp" }: { className?: string; children?: React.ReactNode }) {
-  const props = useWhatsApp();
-  if (!WHATSAPP_NUMBER) return null;
+  const { number, ...props } = useWhatsApp();
+  if (!number) return null;
   return (
     <a {...props} className={className}>
       {children}

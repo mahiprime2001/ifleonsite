@@ -7,7 +7,7 @@ import { sendContact } from "../lib/api";
 import { Link } from "@/lib/router";
 import { CopyButton } from "./CopyButton";
 import { Field, Honeypot } from "./Field";
-import { WHATSAPP_NUMBER, WhatsAppLink } from "./WhatsApp";
+import { useWhatsAppNumber, WhatsAppLink } from "./WhatsApp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -28,6 +28,7 @@ const EMPTY = {
  */
 export const Contact = () => {
   const [formData, setFormData] = useState(EMPTY);
+  const whatsapp = useWhatsAppNumber();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +113,7 @@ export const Contact = () => {
                   </span>
                 ),
               },
-              ...(WHATSAPP_NUMBER ? [{ label: "WhatsApp", value: <WhatsAppLink className="hover:text-brand-700">Message us</WhatsAppLink> }] : []),
+              ...(whatsapp ? [{ label: "WhatsApp", value: <WhatsAppLink className="hover:text-brand-700">Message us</WhatsAppLink> }] : []),
               { label: "Based in", value: "Nellore, Andhra Pradesh, India" },
               { label: "Reply time", value: "Within 24 hours" },
               { label: "First call", value: "Free, no commitment" },

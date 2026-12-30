@@ -28,6 +28,12 @@ export const PAGES = {
     description:
       "End-to-end AI, DevOps, cloud, and cybersecurity work for businesses and individuals — what we build, deploy and maintain.",
   },
+  "/ai-assistants": {
+    title: "AI Assistants for Your Website and Phone | IFLEON",
+    description:
+      "AI assistants that answer your customers by chat, voice or phone in English, Telugu and Hindi, take requests and pass them to your team. Try ours now.",
+    priority: 0.9,
+  },
   "/pricing": {
     title: "Pricing & Engagement Models | IFLEON",
     description:

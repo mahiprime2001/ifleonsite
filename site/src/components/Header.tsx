@@ -9,6 +9,7 @@ import { Logo } from "./Logo";
 
 const NAV = [
   { label: "Services", path: "/services" },
+  { label: "AI assistants", path: "/ai-assistants" },
   { label: "Work", path: "/portfolio" },
   { label: "Projects", path: "/projects" },
   { label: "Team", path: "/team" },
@@ -123,7 +124,7 @@ export const Header = ({ logoUrl = null }: { logoUrl?: string | null }) => {
         {menuOpen && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 bg-paper pt-24 lg:hidden"
+            className="fixed inset-0 z-40 overflow-y-auto bg-paper pb-6 pt-20 lg:hidden"
             initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
             animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
             exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
@@ -140,7 +141,7 @@ export const Header = ({ logoUrl = null }: { logoUrl?: string | null }) => {
                 >
                   <Link
                     to={link.path}
-                    className={`flex items-baseline justify-between border-b border-line py-4 font-serif text-3xl ${
+                    className={`flex items-baseline justify-between border-b border-line py-3 font-serif text-3xl ${
                       isActive(link.path) && link.path !== "/" ? "text-brand-700" : "text-ink"
                     }`}
                   >

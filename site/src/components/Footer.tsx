@@ -106,6 +106,7 @@ export const Footer = ({ logoUrl = null }: { logoUrl?: string | null }) => {
                 {s.title}
               </FooterLink>
             ))}
+            <FooterLink to="/ai-assistants">AI assistants</FooterLink>
             <FooterLink to="/services" strong>
               All services
             </FooterLink>

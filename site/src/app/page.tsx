@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Contact } from "@/components/Contact";
 import { Hero } from "@/components/Hero";
+import { Assistants } from "@/components/home/Assistants";
 import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { Founder } from "@/components/home/Founder";
 import { Journal } from "@/components/home/Journal";
@@ -26,6 +27,7 @@ export default async function HomePage() {
       <Hero />
       <Marquee />
       <Practice />
+      <Assistants />
       <Process />
       <Work />
       <FeaturedProjects projects={featured} />

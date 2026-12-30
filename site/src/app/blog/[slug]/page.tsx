@@ -4,6 +4,7 @@ import { cache } from "react";
 import type { PostSummary } from "@/lib/api";
 import { getPost, getPosts } from "@/lib/content";
 import { DEFAULT_IMAGE, jsonLd, ORGANIZATION, SITE_URL } from "@/lib/seo";
+import { topicNeighbours } from "@/lib/topics";
 import { BlogPost } from "@/views/BlogPost";
 
 export const revalidate = 60; // seconds; keep in step with REVALIDATE_SECONDS in lib/content.ts
@@ -52,7 +53,11 @@ function relatedPosts(all: PostSummary[], current: { slug: string; tags: string[
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = await loadPost((await params).slug);
   if (!post) notFound();
-  const related = relatedPosts(await getPosts(), post);
+  const all = await getPosts();
+  const neighbours = topicNeighbours(all, post);
+  // The previous and next articles have their own links, so "Keep reading" shows other ones.
+  const linked = [neighbours.previous?.slug, neighbours.next?.slug];
+  const related = relatedPosts(all.filter((p) => !linked.includes(p.slug)), post);
 
   const url = `${SITE_URL}/blog/${post.slug}`;
   return (
@@ -73,7 +78,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           keywords: post.tags.join(", "),
         })}
       />
-      <BlogPost post={post} related={related} />
+      <BlogPost post={post} related={related} neighbours={neighbours} />
     </>
   );
 }

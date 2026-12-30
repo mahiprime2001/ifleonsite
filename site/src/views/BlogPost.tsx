@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, Check, Link2, Linkedin, ListTree, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, Linkedin, ListTree, MessageCircle } from "lucide-react";
 import { Link } from "@/lib/router";
 import { SITE_URL } from "@/lib/seo";
 import { countView, type Post, type PostSummary } from "../lib/api";
 import { formatLongDate } from "../lib/format";
+import type { TopicNeighbours } from "../lib/topics";
 import { PostRenderer, type Heading } from "../components/post/PostRenderer";
 import { PageCta } from "../components/PageIntro";
 
@@ -14,10 +15,10 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /*
  * One article, set for reading: a reading-progress rule on top, the body in a centred column, and on
- * wide screens a table of contents (left) and share buttons (right) that stay in view. Related posts
- * follow the article.
+ * wide screens a table of contents (left) and share buttons (right) that stay in view. The previous
+ * and next articles on the same topic, then related posts, follow the article.
  */
-export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSummary[] }) => {
+export const BlogPost = ({ post, related = [], neighbours }: { post: Post; related?: PostSummary[]; neighbours: TopicNeighbours }) => {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
   const [headings, setHeadings] = useState<Heading[]>([]);
@@ -119,6 +120,8 @@ export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSum
             <div className="mt-8 xl:hidden">
               <ShareButtons url={url} title={post.title} />
             </div>
+
+            <TopicNav {...neighbours} />
           </div>
 
           <aside className="hidden xl:block">
@@ -188,6 +191,42 @@ export const BlogPost = ({ post, related = [] }: { post: Post; related?: PostSum
     </>
   );
 };
+
+/* Previous (older) and next (newer) article on the same topic. A side without one is left out. */
+function TopicNav({ topic, previous, next }: TopicNeighbours) {
+  if (!previous && !next) return null;
+  return (
+    <nav aria-labelledby="topic-nav-title" className="mt-14 border-t border-line pt-8">
+      <p id="topic-nav-title" className="font-mono text-[0.66rem] uppercase tracking-[0.16em] text-ink-3">
+        More on {topic}
+      </p>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {previous && <TopicLink post={previous} direction="previous" />}
+        {next && <TopicLink post={next} direction="next" />}
+      </div>
+    </nav>
+  );
+}
+
+function TopicLink({ post, direction }: { post: PostSummary; direction: "previous" | "next" }) {
+  const isNext = direction === "next";
+  const Arrow = isNext ? ArrowRight : ArrowLeft;
+  return (
+    <Link
+      to={`/blog/${post.slug}`}
+      rel={isNext ? "next" : "prev"}
+      className={`group flex flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand-600/40 ${isNext ? "sm:col-start-2 sm:items-end sm:text-right" : ""}`}
+    >
+      <span className={`inline-flex items-center gap-2 text-sm font-semibold text-brand-700 ${isNext ? "flex-row-reverse self-start sm:self-end" : ""}`}>
+        <Arrow aria-hidden className={`h-4 w-4 transition-transform ${isNext ? "group-hover:translate-x-0.5" : "group-hover:-translate-x-0.5"}`} />
+        {isNext ? "Next" : "Previous"}
+      </span>
+      <span className="mt-2 font-serif text-lg leading-snug text-ink transition-colors group-hover:text-brand-700">
+        {post.title}
+      </span>
+    </Link>
+  );
+}
 
 /* The article's sections; the one being read is highlighted as you scroll. */
 function TableOfContents({ headings, compact = false }: { headings: Heading[]; compact?: boolean }) {

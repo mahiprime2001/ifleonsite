@@ -355,3 +355,5 @@
 }
 .post-content .code-block pre code.hljs { background: transparent; padding: 0; }
 .post-content img { border-radius: 0.85rem; height: auto; }
+/* A wide table scrolls inside itself on phones instead of pushing the page sideways. */
+@media (max-width: 767px) { .post-content table { display: block; overflow-x: auto; } }

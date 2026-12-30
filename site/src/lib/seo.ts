@@ -43,6 +43,12 @@ export const PAGES = {
     title: "Case Studies | IFLEON",
     description: "Recent engagements that show how IFLEON approaches problems and ships measurable solutions.",
   },
+  "/case-studies/aria": {
+    title: "Aria: How We Gave Our Website a Front Desk | IFLEON",
+    description:
+      "How IFLEON built Aria, the AI assistant that answers visitors in English, Telugu and Hindi and arranges calls: her rules, what went wrong and what we fixed.",
+    priority: 0.8,
+  },
   "/portfolio": {
     title: "Portfolio | IFLEON",
     description:

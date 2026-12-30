@@ -1,6 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "@/lib/router";
 import { IntroFacts, PageCta, PageIntro } from "../components/PageIntro";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -54,8 +56,31 @@ export default function CaseStudiesPage() {
           </>
         }
         intro="Short write-ups of real engagements: the problem we were handed, what we changed and what it led to."
-        aside={<IntroFacts items={[{ value: caseStudies.length, label: "Case studies" }, { value: "4", label: "Industries" }]} />}
+        aside={<IntroFacts items={[{ value: caseStudies.length + 1, label: "Case studies" }, { value: "4", label: "Industries" }]} />}
       />
+
+      <section className="pb-20 md:pb-28">
+        <div className="shell">
+          <Link
+            to="/case-studies/aria"
+            className="group grid gap-8 rounded-[2rem] bg-brand-900 px-7 py-10 text-paper transition-colors hover:bg-brand-950 md:grid-cols-[1.4fr_1fr] md:items-end md:px-14 md:py-14"
+          >
+            <span>
+              <span className="text-sm text-brand-200">Our own project, live on this site</span>
+              <span className="mt-3 block font-serif text-4xl leading-[1.05] md:text-5xl">Aria, our website&apos;s front desk</span>
+            </span>
+            <span>
+              <span className="block leading-relaxed text-brand-100/85">
+                She answers visitors in English, Telugu and Hindi and arranges calls with our team. Read how we built her and what we had to fix.
+              </span>
+              <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">
+                Read the full story
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </span>
+          </Link>
+        </div>
+      </section>
 
       <section className="pb-8">
         <div className="shell space-y-20 md:space-y-28">

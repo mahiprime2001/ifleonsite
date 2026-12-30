@@ -129,6 +129,10 @@ export default function AssistantsPage() {
               </motion.li>
             ))}
           </ol>
+          <Link to="/case-studies/aria" className="link-arrow mt-12">
+            Read how we built Aria, our own
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 

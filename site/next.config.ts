@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       { source: "/contact", destination: "/#contact", permanent: false },
       { source: "/about", destination: "/#about", permanent: false },
       { source: "/work", destination: "/portfolio", permanent: true },
+      // Project pages taken down: work we have not done yet.
+      { source: "/portfolio/:slug(ai-customer-analytics|cloud-migration|security-framework)", destination: "/portfolio", permanent: false },
     ];
   },
   async headers() {

@@ -2,43 +2,9 @@
 
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { projects } from "@/data/projects";
 import { Link } from "@/lib/router";
 import { EASE, SectionHeading } from "./SectionHeading";
-
-const PROJECTS = [
-  {
-    slug: "ai-customer-analytics",
-    client: "Regional financial services",
-    title: "AI-powered fraud and customer analytics",
-    result: "40%",
-    resultLabel: "better fraud detection",
-    stack: ["Python", "TensorFlow", "AWS SageMaker"],
-  },
-  {
-    slug: "devops-transformation",
-    client: "Healthcare technology startup",
-    title: "End-to-end CI/CD and release automation",
-    result: "75%",
-    resultLabel: "faster deployments",
-    stack: ["Jenkins", "Docker", "AWS"],
-  },
-  {
-    slug: "cloud-migration",
-    client: "Manufacturing SMB",
-    title: "Legacy-to-cloud migration and tuning",
-    result: "50%",
-    resultLabel: "lower operating cost",
-    stack: ["AWS EC2", "S3", "Lambda"],
-  },
-  {
-    slug: "security-framework",
-    client: "Educational institution",
-    title: "Security programme aligned with DPDP",
-    result: "ISO",
-    resultLabel: "27001-aligned controls",
-    stack: ["DPDP", "Threat detection", "ISO 27001"],
-  },
-];
 
 /* Selected work: wide editorial rows; each wipes in as it scrolls into view, the others dim on hover. */
 export function Work() {
@@ -50,9 +16,10 @@ export function Work() {
             eyebrow="Selected work"
             title={
               <>
-                Real projects, <em className="text-brand-700">measured</em> outcomes.
+                Real projects, <em className="text-brand-700">real</em> clients.
               </>
             }
+            intro="We only name a client when they agree to it."
           />
           <Link to="/case-studies" className="link-arrow group shrink-0">
             Read the case studies
@@ -61,7 +28,7 @@ export function Work() {
         </div>
 
         <ul className="group/list mt-16 border-t border-line">
-          {PROJECTS.map((project, i) => (
+          {projects.map((project, i) => (
             <motion.li
               key={project.title}
               initial={{ clipPath: "inset(0 0 100% 0)", opacity: 0 }}
@@ -77,7 +44,7 @@ export function Work() {
                   <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-brand-700">{project.client}</p>
                   <h3 className="mt-2 font-serif text-2xl font-normal leading-snug md:text-3xl">{project.title}</h3>
                   <ul className="mt-4 flex flex-wrap gap-2">
-                    {project.stack.map((tech) => (
+                    {project.technologies.slice(0, 3).map((tech) => (
                       <li key={tech} className="rounded-full border border-line px-3 py-1 text-xs text-ink-3">
                         {tech}
                       </li>
@@ -85,10 +52,8 @@ export function Work() {
                   </ul>
                 </div>
                 <div className="md:text-right">
-                  <p className="font-serif text-6xl leading-none text-ink transition-transform duration-500 group-hover:-translate-y-1 md:text-7xl">
-                    {project.result}
-                  </p>
-                  <p className="mt-2 text-sm text-ink-3">{project.resultLabel}</p>
+                  <p className="font-serif text-xl leading-snug text-ink">{project.results[0]}</p>
+                  <p className="mt-2 text-sm text-ink-3">{project.year}</p>
                 </div>
                 <span className="hidden h-11 w-11 place-items-center rounded-full border border-line-strong text-ink-2 transition-all duration-300 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white md:grid">
                   <ArrowUpRight className="h-4 w-4" />

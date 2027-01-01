@@ -67,13 +67,11 @@ export interface Project extends ProjectSummary {
   bodyHtml: string | null;
 }
 
+/** A client review as the site shows it: signed by the company, never by the person. */
 export interface Testimonial {
   id: number;
-  name: string;
-  role: string | null;
-  company: string | null;
+  client: string;
   quote: string;
-  avatarUrl: string | null;
   rating: number | null;
 }
 

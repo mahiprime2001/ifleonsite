@@ -26,7 +26,7 @@ export default function PortfolioPage() {
             Projects that <em className="text-brand-700">shipped.</em>
           </>
         }
-        intro="A selection of recent engagements across AI, DevOps, cloud and security, with the results our clients measured."
+        intro="A selection of client work in DevOps, custom software and smart homes. We only name a client when they agree to it."
         aside={
           <IntroFacts
             items={[

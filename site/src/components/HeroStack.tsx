@@ -22,7 +22,7 @@ export const LAYERS = [
   { n: "01", title: "AI & data", note: "models in production", tone: "accent" as const, art: "chart" as const, tools: ["Python", "TensorFlow", "PyTorch"] },
   { n: "02", title: "Delivery", note: "every commit shipped", tone: "paper" as const, art: "pipeline" as const, tools: ["Docker", "Kubernetes", "GitHub Actions"] },
   { n: "03", title: "Cloud", note: "right-sized infrastructure", tone: "paper" as const, art: "grid" as const, tools: ["AWS", "Azure", "Terraform"] },
-  { n: "04", title: "Security", note: "compliant by default", tone: "paper" as const, art: "shield" as const, tools: ["Hardening", "Monitoring", "DPDP"] },
+  { n: "04", title: "Security", note: "locked down by default", tone: "paper" as const, art: "shield" as const, tools: ["Hardening", "Monitoring", "DPDP"] },
 ];
 
 /* Tech badges floating around the stack: position (% of the box), which practice they belong to, depth. */

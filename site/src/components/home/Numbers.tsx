@@ -5,7 +5,7 @@ import { animate, motion, useInView } from "framer-motion";
 import { EASE } from "./SectionHeading";
 
 /* Counts from 0 to `to` once the number scrolls into view. */
-function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
+function Count({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-20px" });
   const [value, setValue] = useState(0);
@@ -19,7 +19,6 @@ function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
   return (
     <span ref={ref} className="tabular-nums">
       {value}
-      {suffix}
     </span>
   );
 }
@@ -32,13 +31,13 @@ const cellClass = (i: number) =>
     i >= 2 ? "border-t border-line md:border-t-0" : "",
   ].join(" ");
 
-/* A ruled band of figures; the article count is live from the dashboard. */
-export function Numbers({ articles }: { articles: number }) {
+/* A ruled band of figures anyone can check; the project and article counts are live from the dashboard. */
+export function Numbers({ articles, projects }: { articles: number; projects: number }) {
   const figures = [
-    { to: 25, label: "Projects delivered" },
-    { to: 6, label: "Industries served" },
-    { to: 50, suffix: "+", label: "Clients and individuals" },
+    { to: 2022, label: "Founded in Nellore" },
+    { to: projects, label: "Projects published on this site" },
     { to: articles, label: "Engineering articles published" },
+    { to: 3, label: "Languages our assistant Aria speaks" },
   ];
 
   return (
@@ -54,7 +53,7 @@ export function Numbers({ articles }: { articles: number }) {
             className={cellClass(i)}
           >
             <p className="font-serif text-6xl leading-none tracking-tightest text-ink md:text-7xl">
-              <Count to={figure.to} suffix={figure.suffix} />
+              <Count to={figure.to} />
             </p>
             <p className="mt-4 max-w-[12rem] text-sm text-ink-3">{figure.label}</p>
           </motion.div>

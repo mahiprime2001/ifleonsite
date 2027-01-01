@@ -55,7 +55,7 @@ export default function CaseStudiesPage() {
             How we <em className="text-brand-700">think</em>, case by case.
           </>
         }
-        intro="Short write-ups of real engagements: the problem we were handed, what we changed and what it led to."
+        intro="Short write-ups of real engagements: the problem we were handed, what we changed and what it led to. We only name a client when they agree to it."
         aside={<IntroFacts items={[{ value: caseStudies.length + 1, label: "Case studies" }, { value: "4", label: "Industries" }]} />}
       />
 

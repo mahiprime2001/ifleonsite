@@ -87,8 +87,14 @@ export async function getProject(slug: string) {
  * an empty list would be saved as the new page, and the reviews vanish whenever the dashboard restarts.
  */
 export function getTestimonials() {
-  return orEmptyDuringBuild(async () => (await get<{ testimonials: Testimonial[] }>("/testimonials", ["testimonials"]))?.testimonials ?? [], []);
+  return orEmptyDuringBuild(async () => {
+    const saved = (await get<{ testimonials: SavedTestimonial[] }>("/testimonials", ["testimonials"]))?.testimonials ?? [];
+    // People's names are dropped here, so they never reach the page. The dashboard's reviews keep the company in "role".
+    return saved.map(({ id, quote, rating, company, role }): Testimonial => ({ id, quote, rating, client: company || role || "IFLEON client" }));
+  }, []);
 }
+
+type SavedTestimonial = { id: number; role: string | null; company: string | null; quote: string; rating: number | null };
 
 /*
  * The Services, Pricing and FAQ wording edited on the dashboard (Website → Pages). null when nothing

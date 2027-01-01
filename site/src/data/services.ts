@@ -29,6 +29,7 @@ export type Service = {
   features: string[];
   technologies: string[];
   useCases: string[];
+  /** What this can do for a customer. Not results we claim to have measured. */
   realWorld: string;
   deliverables: string[];
   color: string;
@@ -60,7 +61,7 @@ export const services: Service[] = [
       "Intelligent Chatbots",
     ],
     realWorld:
-      "Retailers use our forecasting models to cut stockouts by up to 35%. Support teams deflect 40%+ of tickets with AI assistants. Finance teams catch fraud patterns in seconds instead of weeks.",
+      "A shop can forecast what to reorder before it runs out. A support team can let an assistant answer the common questions. A finance team can flag unusual transactions for a person to check.",
     deliverables: [
       "Discovery workshop to scope high-value use cases",
       "Data pipeline & feature engineering",
@@ -94,7 +95,7 @@ export const services: Service[] = [
       "Infrastructure Scaling",
     ],
     realWorld:
-      "Teams that used to ship once a quarter move to daily releases. Build times drop from 40 minutes to under 5. One-click rollbacks replace panic-driven hotfixes at 2 AM.",
+      "Releases become a routine step instead of a late-night event. Every change is built and tested automatically. If something goes wrong, you can roll back to the last good version.",
     deliverables: [
       "CI pipelines on GitHub Actions, GitLab, or Jenkins",
       "Containerized builds with Docker & Kubernetes",
@@ -128,7 +129,7 @@ export const services: Service[] = [
       "Cloud-Native Development",
     ],
     realWorld:
-      "Mid-sized firms cut infra costs 30–50% by right-sizing on AWS/Azure. Startups skip capex entirely. Peak-season traffic auto-scales instead of crashing servers.",
+      "Pay for the servers you use instead of buying hardware up front. Size them to your real traffic, and let them scale when a busy season arrives.",
     deliverables: [
       "Cloud readiness assessment & TCO forecast",
       "Migration blueprint — lift-and-shift or re-architect",
@@ -162,7 +163,7 @@ export const services: Service[] = [
       "Security Monitoring",
     ],
     realWorld:
-      "SaaS companies close enterprise deals faster with ISO 27001. Indian fintechs meet DPDP/RBI requirements without penalties. SOC teams catch breaches in minutes instead of months.",
+      "Know where your gaps are against ISO 27001 or DPDP before a customer or an auditor asks. Lock down servers and access, and get alerts when something looks wrong.",
     deliverables: [
       "Gap analysis against ISO 27001 / DPDP / SOC 2",
       "Policies, controls, and process implementation",
@@ -196,7 +197,7 @@ export const services: Service[] = [
       "Integration Solutions",
     ],
     realWorld:
-      "Manufacturers replace paper workflows with Odoo ERP and reclaim weeks every quarter. SaaS products ship to production in under 12 weeks. One codebase serves both iOS and Android.",
+      "Replace paper registers and scattered spreadsheets with one system built around how you work. Reach it from the office or from a phone.",
     deliverables: [
       "Product discovery, UX flows, and wireframes",
       "Modular architecture and clean API design",
@@ -230,7 +231,7 @@ export const services: Service[] = [
       "Business Process Optimization",
     ],
     realWorld:
-      "Traditional retailers unify online and offline data in a single dashboard. HR teams automate onboarding end-to-end. Executives get real-time KPIs instead of monthly PDFs.",
+      "Bring shop and online data into a single dashboard. Automate routine HR steps. See this week's numbers now instead of waiting for a monthly report.",
     deliverables: [
       "Technology and process audit",
       "12-month transformation roadmap",
@@ -334,7 +335,7 @@ export const services: Service[] = [
       "Whole-Home Audio",
     ],
     realWorld:
-      "Morning routines run on voice. Lights, locks, and cameras react automatically. Energy bills drop with smart scheduling.",
+      "Morning routines run on voice. Lights, locks and cameras react automatically. Smart schedules switch things off when nobody needs them.",
     deliverables: [
       "Device selection and compatibility check",
       "Hub and home network configuration",
@@ -368,7 +369,7 @@ export const services: Service[] = [
       "Cloud Certification Prep",
     ],
     realWorld:
-      "Students land their first cloud role within 6 months. Career switchers move from support into DevOps. Working professionals add ML to their resume without quitting their job.",
+      "Students plan a route to a first cloud role. Career switchers map the move from support into DevOps. Working professionals add ML skills around their job.",
     deliverables: [
       "Skill gap assessment and goal-setting",
       "Personalized, phase-based learning path",
@@ -404,7 +405,7 @@ export const services: Service[] = [
       "Marketplace & Social Apps",
     ],
     realWorld:
-      "Field-service teams replace paper with offline-first tablets. DTC brands launch a store on both stores in under 10 weeks. Internal tools reach every employee on their phone.",
+      "Field teams can record work even without a signal. Customers can order from their phone. Staff can use internal tools wherever they are.",
     deliverables: [
       "UX flows and interactive prototype",
       "Shared React Native / Flutter codebase",
@@ -438,7 +439,7 @@ export const services: Service[] = [
       "Conversion Optimization",
     ],
     realWorld:
-      "Founders walk into investor meetings with a clickable prototype instead of slides. Teams cut UI churn in half with a shared design system. Conversion rates lift after a focused UX audit.",
+      "Walk into a meeting with a clickable prototype instead of slides. Keep every screen consistent with a shared design system. Find out where visitors get stuck.",
     deliverables: [
       "UX audit with prioritized fixes",
       "Figma design system and component library",
@@ -472,7 +473,7 @@ export const services: Service[] = [
       "Customer Data Platforms",
     ],
     realWorld:
-      "Ops teams stop emailing spreadsheets and trust a single dashboard. Product teams ship features based on real usage data. Finance closes the month in days, not weeks.",
+      "Stop emailing spreadsheets and work from a single dashboard. Decide what to build from real usage data. Spend less time putting monthly reports together.",
     deliverables: [
       "Source inventory and schema design",
       "Automated ingestion pipelines",
@@ -506,7 +507,7 @@ export const services: Service[] = [
       "Migrations Without SEO Loss",
     ],
     realWorld:
-      "Marketing sites hit 90+ Lighthouse scores and start ranking for terms they were invisible on. E-commerce bounce rates drop once LCP is under 2 seconds.",
+      "Pages open quickly, even on a phone. Search engines can read and understand every page. You can see which searches bring people to you.",
     deliverables: [
       "Technical SEO audit with priorities",
       "Performance budget and fixes",
@@ -574,7 +575,7 @@ export const services: Service[] = [
       "Text-to-SQL Assistants",
     ],
     realWorld:
-      "Support teams cut response time in half with an assistant that answers from your docs. Sales reps get instant account summaries. Internal ops teams query databases in plain English.",
+      "An assistant can answer customers from your own documents. Sales staff can ask for an account summary. Teams can query a database in plain English.",
     deliverables: [
       "Use-case discovery + risk review",
       "RAG pipeline over your knowledge base",

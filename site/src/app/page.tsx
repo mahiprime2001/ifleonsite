@@ -31,7 +31,7 @@ export default async function HomePage() {
       <Process />
       <Work />
       <FeaturedProjects projects={featured} />
-      <Numbers articles={posts.length} />
+      <Numbers articles={posts.length} projects={projects.length} />
       <Founder />
       <Voices testimonials={testimonials} />
       <Journal posts={posts.slice(0, 3)} />

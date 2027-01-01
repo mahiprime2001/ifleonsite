@@ -41,7 +41,7 @@ export const PAGES = {
   },
   "/case-studies": {
     title: "Case Studies | IFLEON",
-    description: "Recent engagements that show how IFLEON approaches problems and ships measurable solutions.",
+    description: "Short write-ups of IFLEON client work and our own products: the problem, what we did and what it led to.",
   },
   "/case-studies/aria": {
     title: "Aria: How We Gave Our Website a Front Desk | IFLEON",
@@ -52,7 +52,7 @@ export const PAGES = {
   "/portfolio": {
     title: "Portfolio | IFLEON",
     description:
-      "A showcase of recent engagements across AI, DevOps, cloud, and security — each delivering measurable business outcomes.",
+      "Client work by IFLEON in DevOps automation, custom business software and smart home setups.",
   },
   "/projects": {
     title: "Projects — Open Source & Products | IFLEON",

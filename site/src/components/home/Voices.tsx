@@ -56,14 +56,9 @@ export function Voices({ testimonials }: { testimonials: Testimonial[] }) {
               </blockquote>
               <figcaption className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-700 font-serif text-xl text-paper">
-                  {current.name.charAt(0)}
+                  {current.client.charAt(0)}
                 </span>
-                <span>
-                  <span className="block font-semibold text-ink">{current.name}</span>
-                  <span className="block text-sm text-ink-3">
-                    {[current.role, current.company].filter(Boolean).join(", ")}
-                  </span>
-                </span>
+                <span className="font-semibold text-ink">{current.client}</span>
                 {rating > 0 && (
                   <span className="flex gap-0.5" role="img" aria-label={`Rated ${rating} out of 5`}>
                     {Array.from({ length: rating }, (_, i) => (

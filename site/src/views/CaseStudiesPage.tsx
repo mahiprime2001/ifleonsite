@@ -56,7 +56,7 @@ export default function CaseStudiesPage() {
           </>
         }
         intro="Short write-ups of real engagements: the problem we were handed, what we changed and what it led to. We only name a client when they agree to it."
-        aside={<IntroFacts items={[{ value: caseStudies.length + 1, label: "Case studies" }, { value: "4", label: "Industries" }]} />}
+        aside={<IntroFacts items={[{ value: caseStudies.length + 3, label: "Case studies" }, { value: "3", label: "Named" }]} />}
       />
 
       <section className="pb-20 md:pb-28">
@@ -79,6 +79,32 @@ export default function CaseStudiesPage() {
               </span>
             </span>
           </Link>
+
+          {/* Clients who agreed to be named. Amar's entry has no page of its own until there's more to tell. */}
+          <div className="mt-6 grid gap-6 md:grid-cols-[1.4fr_1fr]">
+            <Link
+              to="/case-studies/siri"
+              className="surface group flex flex-col p-7 transition-all duration-300 hover:-translate-y-1 hover:border-brand-600/30 hover:shadow-lift md:p-12"
+            >
+              <span className="text-sm text-brand-700">Siri Arts Jewellery</span>
+              <span className="mt-3 block font-serif text-3xl leading-tight md:text-4xl">Billing that keeps going when the internet doesn&apos;t</span>
+              <span className="mt-5 block leading-relaxed text-ink-2">
+                Billing at the counter, stock and staff in the office, and the whole day on the owner&apos;s phone.
+              </span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-7 font-semibold text-brand-700">
+                Read the full story
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+            <div className="rounded-2xl border border-line bg-paper-2 p-7 md:p-12">
+              <p className="text-sm text-brand-700">Amar Global Consultancy</p>
+              <h2 className="mt-3 font-serif text-3xl font-normal leading-tight md:text-4xl">A website that looks the part</h2>
+              <p className="mt-5 leading-relaxed text-ink-2">
+                We worked on the look of their website and on its contact forms, so that visitors can write to them straight from the page.
+              </p>
+              <p className="mt-5 font-serif text-xl leading-snug text-ink">&ldquo;The design looks good.&rdquo;</p>
+            </div>
+          </div>
         </div>
       </section>
 

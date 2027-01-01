@@ -49,6 +49,12 @@ export const PAGES = {
       "How IFLEON built Aria, the AI assistant that answers visitors in English, Telugu and Hindi and arranges calls: her rules, what went wrong and what we fixed.",
     priority: 0.8,
   },
+  "/case-studies/siri": {
+    title: "Siri Arts Jewellery: Shop Billing That Works Offline | IFLEON",
+    description:
+      "How IFLEON builds the billing, stock, attendance and owner apps that Siri Arts Jewellery runs its shops on, even when the internet or the power goes.",
+    priority: 0.8,
+  },
   "/portfolio": {
     title: "Portfolio | IFLEON",
     description:

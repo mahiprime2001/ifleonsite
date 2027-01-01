@@ -41,9 +41,9 @@ export const PAGES = {
     priority: 0.9,
   },
   "/pricing": {
-    title: "Pricing & Engagement Models | IFLEON",
+    title: "Starting Prices: Websites, AI Assistants, Shop Apps | IFLEON",
     description:
-      "Flexible engagement models for different business needs, project scopes, and growth stages — every engagement starts with a free consultation.",
+      "What websites, AI assistants and shop billing apps start from at IFLEON, and what each extra adds. The final price comes in writing before work starts.",
   },
   "/case-studies": {
     title: "Case Studies | IFLEON",

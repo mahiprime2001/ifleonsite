@@ -7,6 +7,9 @@ import type { Service } from "./services";
  */
 
 export type Plan = { title: string; subtitle: string; description: string; points: string[]; featured?: boolean };
+/* Rupees: `amount` once, `monthly` every month; 0 = none. Extras are added on top. */
+export type AddOn = { name: string; amount: number; monthly: number };
+export type Price = { title: string; description: string; amount: number; monthly: number; includes: string[]; addOns: AddOn[] };
 export type Step = { title: string; text: string };
 export type Faq = { question: string; answer: string };
 /* A service's wording. Icon, colour and group stay as in data/services.ts; hidden ones are left out. */
@@ -15,7 +18,143 @@ export type ServiceText = Pick<
   "id" | "title" | "tagline" | "description" | "features" | "technologies" | "useCases" | "realWorld" | "deliverables"
 > & { hidden?: boolean };
 
-export type SitePages = { services: ServiceText[]; plans: Plan[]; steps: Step[]; faqs: Faq[] };
+export type SitePages = { services: ServiceText[]; prices: Price[]; plans: Plan[]; steps: Step[]; faqs: Faq[] };
+
+/* Keep in step with the dashboard's site-pages-defaults.ts: Aria answers from that copy. */
+export const DEFAULT_PRICES: Price[] = [
+  {
+    title: "Website",
+    description: "A one-page website to get you online.",
+    amount: 8000,
+    monthly: 0,
+    includes: [
+      "One page that works well on phones",
+      "Your services, timings and map",
+      "Contact form and WhatsApp button"
+    ],
+    addOns: [
+      {
+        name: "Up to five pages",
+        amount: 7000,
+        monthly: 0
+      },
+      {
+        name: "News or blog you can edit yourself",
+        amount: 5000,
+        monthly: 0
+      },
+      {
+        name: "Telugu or Hindi version",
+        amount: 5000,
+        monthly: 0
+      },
+      {
+        name: "Appointment or booking requests",
+        amount: 8000,
+        monthly: 0
+      },
+      {
+        name: "Online shop with payments",
+        amount: 30000,
+        monthly: 0
+      }
+    ]
+  },
+  {
+    title: "AI assistant",
+    description: "A chat assistant for a website you already have.",
+    amount: 15000,
+    monthly: 1500,
+    includes: [
+      "Answers from your own facts and rules",
+      "Website chat in English",
+      "Enquiries sent to your email"
+    ],
+    addOns: [
+      {
+        name: "Telugu and Hindi",
+        amount: 5000,
+        monthly: 0
+      },
+      {
+        name: "Voice, so visitors can talk to it",
+        amount: 10000,
+        monthly: 1000
+      },
+      {
+        name: "Call and appointment requests",
+        amount: 8000,
+        monthly: 0
+      },
+      {
+        name: "Alerts on Telegram",
+        amount: 3000,
+        monthly: 0
+      }
+    ]
+  },
+  {
+    title: "Shop app",
+    description: "Billing for one counter in one shop.",
+    amount: 75000,
+    monthly: 0,
+    includes: [
+      "Products, bills and returns",
+      "Bill printing",
+      "Logins for your staff"
+    ],
+    addOns: [
+      {
+        name: "Stock and barcode labels",
+        amount: 45000,
+        monthly: 0
+      },
+      {
+        name: "Works without internet",
+        amount: 50000,
+        monthly: 0
+      },
+      {
+        name: "Staff attendance on a phone",
+        amount: 35000,
+        monthly: 0
+      },
+      {
+        name: "Today's sales on your phone",
+        amount: 35000,
+        monthly: 0
+      },
+      {
+        name: "Each extra shop",
+        amount: 25000,
+        monthly: 0
+      }
+    ]
+  },
+  {
+    title: "Website care",
+    description: "We look after the website you have.",
+    amount: 0,
+    monthly: 1500,
+    includes: [
+      "Updates and backups",
+      "We check that it's up",
+      "Help by email"
+    ],
+    addOns: [
+      {
+        name: "Small changes every month",
+        amount: 0,
+        monthly: 1000
+      },
+      {
+        name: "Monthly speed and search report",
+        amount: 0,
+        monthly: 1000
+      }
+    ]
+  }
+];
 
 export const DEFAULT_PLANS: Plan[] = [
   {

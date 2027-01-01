@@ -8,5 +8,5 @@ export const metadata: Metadata = pageMetadata("/pricing");
 
 export default async function Page() {
   const pages = await getSitePages();
-  return <PricingPage plans={pages?.plans?.length ? pages.plans : undefined} steps={pages?.steps?.length ? pages.steps : undefined} />;
+  return <PricingPage prices={pages?.prices} plans={pages?.plans?.length ? pages.plans : undefined} steps={pages?.steps?.length ? pages.steps : undefined} />;
 }

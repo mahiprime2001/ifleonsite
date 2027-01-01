@@ -157,7 +157,7 @@ export const ContactFormDialog = ({
                   <Mail className="h-4 w-4" /> info@ifleon.com
                 </a>
                 <span className="inline-flex items-center gap-2 text-ink-2">
-                  <MapPin className="h-4 w-4" /> Nellore, India
+                  <MapPin className="h-4 w-4" /> Nellore, Andhra Pradesh
                 </span>
               </div>
 

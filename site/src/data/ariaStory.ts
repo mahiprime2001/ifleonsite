@@ -13,7 +13,7 @@ export const VISIT = [
 ];
 
 export const RULES = [
-  { title: "No invented prices", text: "Cost depends on the work, so she says that and offers a written estimate from the team." },
+  { title: "No invented prices", text: "She gives only the starting prices on our website. The final price comes from the team, in writing." },
   { title: "No false promises", text: "She never says a call is booked. That's for a person to confirm." },
   { title: "No guessed contacts", text: "An email or phone number is saved only if the visitor typed or said it. The AI can't fill one in." },
   { title: "No advice she shouldn't give", text: "Medical, legal and money questions get a kind no, and a suggestion to ask a professional." },

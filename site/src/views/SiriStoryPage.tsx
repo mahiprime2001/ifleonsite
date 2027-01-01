@@ -99,8 +99,8 @@ export default function SiriStoryPage() {
               </p>
               <p>We&apos;d suggest the same for your shop: start with the one job that costs you the most time, then add to it.</p>
             </div>
-            <Link to="/services#custom-development" className="link-arrow mt-8">
-              How we build custom software
+            <Link to="/shops" className="link-arrow mt-8">
+              What we can build for your shop
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

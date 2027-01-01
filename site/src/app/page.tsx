@@ -9,6 +9,7 @@ import { Marquee } from "@/components/home/Marquee";
 import { Numbers } from "@/components/home/Numbers";
 import { Practice } from "@/components/home/Practice";
 import { Process } from "@/components/home/Process";
+import { Shops } from "@/components/home/Shops";
 import { Voices } from "@/components/home/Voices";
 import { Work } from "@/components/home/Work";
 import { getPosts, getProjects, getTestimonials } from "@/lib/content";
@@ -30,6 +31,7 @@ export default async function HomePage() {
       <Assistants />
       <Process />
       <Work />
+      <Shops />
       <FeaturedProjects projects={featured} />
       <Numbers articles={posts.length} projects={projects.length} />
       <Founder />

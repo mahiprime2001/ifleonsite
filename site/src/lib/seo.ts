@@ -34,6 +34,12 @@ export const PAGES = {
       "AI assistants that answer your customers by chat, voice or phone in English, Telugu and Hindi, take requests and pass them to your team. Try ours now.",
     priority: 0.9,
   },
+  "/shops": {
+    title: "Billing, Stock and Staff Apps for Shops | IFLEON",
+    description:
+      "Billing that works without internet, stock, attendance and a daily view on your phone, built around your shop by IFLEON in Nellore. Try a sample counter.",
+    priority: 0.9,
+  },
   "/pricing": {
     title: "Pricing & Engagement Models | IFLEON",
     description:
